@@ -1,7 +1,7 @@
-"""Naim's six-member analytical chassis model.
+"""Standalone six-member analytical chassis calculation.
 
-The arithmetic is carried over from the verified Sprint 2 notebook. Inputs are
-supplied by the coordinator, so no shared baseline values are hidden here.
+The arithmetic is carried over from the verified Sprint 2 notebook.
+The saved design inputs below belong only to this calculation.
 Four corner supports, vertical loads, no welding or wheel-spring analysis.
 """
 import numpy as np
@@ -259,3 +259,207 @@ def calculate(shared, design, interfaces):
                 n_stability*a_brake*z_cg-g*(L/2-x_cg),n_stability*a_turn*z_cg-g*(B/2-y_cg),
                 c_g0+h+H_c+c_ins-H_p,cost-cost_limit,2*ey_max-B,2*ex_max-L,
                 2*t+inside_min-w,2*t+inside_min-h,support_max/A_support-sigma_allow])}
+
+# Saved chassis inputs. These are independent of any other uploaded files.
+BASELINE_INPUTS = {'shared': {'payload_mass_kg': 500.0,
+            'gravity_m_s2': 9.81,
+            'ground_clearance_m': 0.12,
+            'pallet_underside_m': 0.4,
+            'entry_gap_m': 0.02,
+            'payload_cg_height_m': 1.18,
+            'wheel_mass_kg': 14.0,
+            'wheel_cg_height_m': 0.075},
+ 'chassis': {'tube_width_m': 0.05,
+             'tube_height_m': 0.1,
+             'wall_thickness_m': 0.004,
+             'wheelbase_m': 1.05,
+             'track_width_m': 0.7,
+             'density_kg_m3': 2710.0,
+             'young_modulus_Pa': 69000000000.0,
+             'effective_yield_Pa': 100000000.0,
+             'strength_factor': 1.5,
+             'bracket_mass_kg': 6.0,
+             'payload_offset_x_m': 0.1,
+             'payload_offset_y_m': 0.08,
+             'deflection_limit_m': 0.002,
+             'minimum_ground_gap_m': 0.03,
+             'minimum_inside_m': 0.01,
+             'corner_mount_area_m2': 0.0036,
+             'battery_cg_height_m': 0.17,
+             'equipment_cg_height_m': 0.23,
+             'stability_factor': 1.5,
+             'tube_price_USD_kg': 8.0,
+             'material_use_fraction': 0.85,
+             'cost_limit_USD': 3000.0},
+ 'assumed_partner_values': {'powertrain': {'battery_mass_kg': 21.875,
+                                           'equipment_mass_kg': 40.57142857142857,
+                                           'braking_accel_m_s2': 1.5,
+                                           'turning_accel_m_s2': 1.0},
+                            'lifter': {'structural_mass_kg': 48.19962249245495,
+                                       'lowered_height_m': 0.1483963474507401,
+                                       'raised_height_m': 0.21,
+                                       'arm_length_m': 0.75,
+                                       'arm_depth_m': 0.05,
+                                       'plate_thickness_m': 0.02}}}
+
+"""Independent simple formulas and local trend checks; no FEA."""
+from copy import deepcopy
+import numpy as np
+import pandas as pd
+
+
+def simple_checks(config, system):
+    result=system['chassis']
+    design=config['chassis']
+    section=result['section']
+    E,I=design['young_modulus_Pa'],section['I']
+    L,P,q=1.05,1000.,100.
+    rows=[]
+    for name,point,uniform in [('Central point load',P,0.),('Uniform load',0.,q),('Point plus uniform load',P,q)]:
+        exact=np.array([point*L/4+uniform*L**2/8,(point+uniform*L)/2,
+                        point*L**3/(48*E*I)+5*uniform*L**4/(384*E*I),
+                        (point+uniform*L)/2,(point+uniform*L)/2])
+        actual=np.array(beam(L,[(L/2,point)] if point else [],uniform,E,I)[:5])
+        np.testing.assert_allclose(actual,exact,rtol=1e-10,atol=1e-12)
+        rows.append([name,exact[0],actual[0],exact[2]*1000,actual[2]*1000])
+    np.testing.assert_allclose(beam(L,[],0,E,I)[:5],0,atol=1e-14)
+    np.testing.assert_allclose(beam(L,[(0,P)],0,E,I)[:5],[0,0,0,P,0],atol=1e-12)
+    benchmarks=pd.DataFrame(rows,columns=['Case','Formula moment [N m]','Code moment [N m]',
+                                         'Formula sag [mm]','Code sag [mm]'])
+    B=design['track_width_m']
+    pwr=system['interfaces']['powertrain']
+    load=(pwr['battery_mass_kg']+pwr['equipment_mass_kg'])*config['shared']['gravity_m_s2']/2
+    q=section['q']
+    reaction=(load+q*B)/2
+    moment=load*B/4+q*B**2/8
+    sag=load*B**3/(48*E*I)+5*q*B**4/(384*E*I)
+    stress=np.hypot(moment*design['tube_height_m']/(2*I),
+                    np.sqrt(3)*reaction*section['Q']/(2*design['wall_thickness_m']*I))
+    reference=np.array([moment,reaction,sag,reaction,reaction,stress])
+    members=result['tables']['members']
+    bars=members.loc[members.Member.isin(['Middle crossbar 1','Middle crossbar 2']),
+                     ['M','V','Deflection','RA','RB','Stress bound']]
+    np.testing.assert_allclose(bars.to_numpy(),np.tile(reference,(len(bars),1)),rtol=1e-10,atol=1e-12)
+    scale=np.array([1,1,1000,1,1,1e-6])
+    hand=pd.DataFrame({'Quantity':['Peak moment','Peak shear','Maximum sag','Left reaction','Right reaction','Combined stress bound'],
+                       'Direct formula':reference*scale,'Python':bars.iloc[0].to_numpy()*scale,
+                       'Unit':['N m','N','mm','N','N','MPa']})
+    assert (result['tables']['equilibrium']['Result']=='Pass').all()
+    left=members.loc[(members.Case==1)&(members.Member=='Left rail'),['M','V','Deflection','RA','RB']]
+    right=members.loc[(members.Case==3)&(members.Member=='Right rail'),['M','V','Deflection','RA','RB']]
+    np.testing.assert_allclose(left.to_numpy(),right.to_numpy(),rtol=1e-10,atol=1e-9)
+    changes=[]
+    for owner,key in [('powertrain','battery_mass_kg'),('lifter','structural_mass_kg'),('powertrain','equipment_mass_kg')]:
+        interface=deepcopy(system['interfaces'])
+        interface[owner][key]+=1.
+        changed=calculate(config['shared'],design,interface)
+        delta=changed['metrics']['vehicle_mass_kg']-result['metrics']['vehicle_mass_kg']
+        np.testing.assert_allclose(delta,1.,rtol=1e-11)
+        stress_change=changed['metrics']['max_stress_MPa']-result['metrics']['max_stress_MPa']
+        sag_change=changed['metrics']['combined_sag_mm']-result['metrics']['combined_sag_mm']
+        assert stress_change>0 and sag_change>0
+        changes.append([key,1.,delta,stress_change,sag_change])
+    response=pd.DataFrame(changes,columns=['Input','Added mass [kg]','Vehicle mass change [kg]',
+                                          'Stress change [MPa]','Sag change [mm]'])
+    return {'beam_benchmarks':benchmarks,'crossbar_hand_check':hand,'interface_response':response}
+
+
+def local_monotonicity(config, interfaces):
+    """Vary chassis dimensions only; hold the partner outputs and all other inputs fixed.
+
+    Report +, - or blank only when forward/backward/central signs agree at all
+    four step sizes. An invalid perturbation or inconsistent sign is reported
+    as unavailable, rather than being mislabeled as a blank (zero dependence).
+    """
+    names=['tube_width_m','tube_height_m','wall_thickness_m','wheelbase_m','track_width_m']
+    base=calculate(config['shared'],config['chassis'],interfaces)['residuals']
+    scale=np.array([21.,100e6,.002,.12,10.,10.,.4,3000.,.7,1.,.05,.1,100e6])
+    def signs(v):
+        return np.where(abs(v)<1e-8,0,np.sign(v)).astype(int)
+    reference=None
+    try:
+        for step in [1e-2,1e-3,1e-4,1e-5]:
+            forward,backward=[],[]
+            for name in names:
+                plus,minus=deepcopy(config['chassis']),deepcopy(config['chassis'])
+                plus[name]*=1+step
+                minus[name]*=1-step
+                f=calculate(config['shared'],plus,interfaces)['residuals']
+                b=calculate(config['shared'],minus,interfaces)['residuals']
+                forward.append((f-base)/(step*scale))
+                backward.append((base-b)/(step*scale))
+            f,b=np.array(forward).T,np.array(backward).T
+            central=signs((f+b)/2)
+            if reference is None:
+                reference=central
+            if not all(np.array_equal(s,reference) for s in [central,signs(f),signs(b)]):
+                return None,'Signs change with perturbation direction or size at this design; no single local-sign table is claimed.'
+    except (ValueError,AssertionError) as exc:
+        return None,f'Perturbations leave the model domain: {exc}'
+    table=pd.DataFrame(np.where(reference>0,'+',np.where(reference<0,'-','')),
+                       index=['Mass']+[f'g{i}' for i in range(1,13)],columns=['w','h','t','L','B'])
+    table.index.name='Response'
+    return table,'Verified at relative steps 0.01, 0.001, 0.0001 and 0.00001, with partner outputs fixed.'
+
+def calculate_saved_design():
+    """Calculate this file's saved design using its fixed input assumptions."""
+    config = deepcopy(BASELINE_INPUTS)
+    interfaces = config['assumed_partner_values']
+    result = calculate(config['shared'], config['chassis'], interfaces)
+    checks = simple_checks(config, {'chassis': result, 'interfaces': interfaces})
+    trends, note = local_monotonicity(config, interfaces)
+    return result, checks, trends, note
+
+
+def report_saved_design():
+    """Return a text report; running this file prints it without editing other files."""
+    from datetime import datetime, timezone
+    import json
+
+    result, checks, trends, note = calculate_saved_design()
+    metrics = result['metrics']
+    lines = ['MECH559 GROUP 3 - CHASSIS RESULTS', '',
+             'Generated: ' + datetime.now(timezone.utc).isoformat(), '',
+             'Standalone chassis calculation using the saved input assumptions.',
+             'Powertrain and lifter masses and dimensions are fixed assumptions.',
+             'This report contains no calculations from uploaded partner files.', '',
+             f"Chassis mass:             {metrics['frame_mass_kg']:.6f} kg",
+             f"Total vehicle mass:       {metrics['vehicle_mass_kg']:.6f} kg",
+             f"Maximum stress bound:     {metrics['max_stress_MPa']:.6f} MPa",
+             f"Combined deflection:      {metrics['combined_sag_mm']:.6f} mm",
+             f"Tube material cost:       {metrics['tube_cost_USD']:.2f} USD",
+             f"Chassis requirements:     {metrics['requirements_passed']}/{metrics['requirements_total']} pass", '',
+             'Calculation checks: passed (beam formulas, hand calculation, balance and input changes).',
+             'Scope: simple beams, vertical loads and four corner supports.',
+             'These are design checks, not optimization results.']
+
+    def table(title, frame, index=False):
+        lines.extend(['', title, '-' * len(title), frame.to_string(index=index, float_format=lambda v: f'{v:.10g}')])
+
+    tables = result['tables']
+    requirements = tables['requirements'].copy()
+    requirements.insert(0, 'g', [f'g{i}' for i in range(1, len(requirements) + 1)])
+    table('Chassis requirements', requirements)
+    lines += ['', 'Local monotonicity', '------------------', note,
+              '+ = increases, - = decreases, blank = unchanged.',
+              'w = tube width, h = tube height, t = wall thickness, L = wheelbase, B = track.',
+              'Signs describe Mass and signed g residuals (g <= 0 is feasible).',
+              'Only chassis dimensions vary; assumed partner values stay fixed. Signs are local.']
+    if trends is not None:
+        lines.append(trends.to_string())
+    table('Crossbar hand calculation', checks['crossbar_hand_check'])
+    table('Beam formula checks', checks['beam_benchmarks'])
+    table('Response to added assumed mass', checks['interface_response'])
+    table('Force and moment balance', tables['equilibrium'])
+    table('Tube and mounting properties', tables['properties'])
+    table('Nine payload positions', tables['cases'])
+    table('Worst values for each member', tables['member_summary'])
+    lines += ['', 'Detailed member table units: M in N m; V, RA, RB in N; deflection in m;',
+              'bending, shear and stress bound in Pa; balance errors in N and N m.']
+    table('All 54 member calculations', tables['members'])
+    lines += ['', 'Saved input assumptions', json.dumps(BASELINE_INPUTS, indent=2)]
+    return '\n'.join(line.rstrip() for line in '\n'.join(lines).splitlines()) + '\n'
+
+
+if __name__ == "__main__":
+    print(report_saved_design(), end="")

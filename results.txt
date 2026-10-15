@@ -1,11 +1,10 @@
-MECH559 GROUP 3 - RESULTS
+MECH559 GROUP 3 - CHASSIS RESULTS
 
-Generated: 2026-10-15T23:45:01.783559+00:00
+Generated: 2026-10-15T23:50:46.718932+00:00
 
-Naim: calculations included
-Abdul: temporary values (code still blank)
-Makram: temporary values (code still blank)
-The full robot model is unfinished until both partner files are filled.
+Standalone chassis calculation using the saved input assumptions.
+Powertrain and lifter masses and dimensions are fixed assumptions.
+This report contains no calculations from uploaded partner files.
 
 Chassis mass:             21.084944 kg
 Total vehicle mass:       645.730995 kg
@@ -15,8 +14,7 @@ Tube material cost:       141.98 USD
 Chassis requirements:     12/12 pass
 
 Calculation checks: passed (beam formulas, hand calculation, balance and input changes).
-Shared outputs settled after 1 pass(es).
-Scope: simple beam calculations, vertical loads and four corner supports.
+Scope: simple beams, vertical loads and four corner supports.
 These are design checks, not optimization results.
 
 Chassis requirements
@@ -41,7 +39,7 @@ Verified at relative steps 0.01, 0.001, 0.0001 and 0.00001, with partner outputs
 + = increases, - = decreases, blank = unchanged.
 w = tube width, h = tube height, t = wall thickness, L = wheelbase, B = track.
 Signs describe Mass and signed g residuals (g <= 0 is feasible).
-Only chassis dimensions vary; partner outputs stay fixed. Signs are local.
+Only chassis dimensions vary; assumed partner values stay fixed. Signs are local.
           w  h  t  L  B
 Response
 Mass      +  +  +  +  +
@@ -75,7 +73,7 @@ Beam formula checks
            Uniform load              13.78125           13.78125      0.0159149381   0.0159149381
 Point plus uniform load             276.28125          276.28125      0.2584282805   0.2584282805
 
-Response to added partner mass
+Response to added assumed mass
 ------------------------------
              Input  Added mass [kg]  Vehicle mass change [kg]  Stress change [MPa]  Sag change [mm]
    battery_mass_kg                1                         1        0.02969556204   0.001364637305
@@ -187,35 +185,7 @@ Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.720101
 Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     9
    Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     9
 
-Shared outputs used by the three calculations
-{
-  "powertrain": {
-    "battery_mass_kg": 21.875,
-    "equipment_mass_kg": 40.57142857142857,
-    "braking_accel_m_s2": 1.5,
-    "turning_accel_m_s2": 1.0
-  },
-  "lifter": {
-    "structural_mass_kg": 48.19962249245495,
-    "lowered_height_m": 0.1483963474507401,
-    "raised_height_m": 0.21,
-    "arm_length_m": 0.75,
-    "arm_depth_m": 0.05,
-    "plate_thickness_m": 0.02
-  },
-  "chassis": {
-    "frame_mass_kg": 21.084944000000014,
-    "vehicle_mass_kg": 645.7309950638836,
-    "cg_height_m": 0.96533928389144,
-    "wheelbase_m": 1.05,
-    "track_width_m": 0.7,
-    "tube_height_m": 0.1,
-    "ground_clearance_m": 0.12,
-    "max_deflection_m": 0.0004379420749273524
-  }
-}
-
-Inputs used for this run
+Saved input assumptions
 {
   "shared": {
     "payload_mass_kg": 500.0,
@@ -251,9 +221,7 @@ Inputs used for this run
     "material_use_fraction": 0.85,
     "cost_limit_USD": 3000.0
   },
-  "powertrain": {},
-  "lifter": {},
-  "temporary_partner_values": {
+  "assumed_partner_values": {
     "powertrain": {
       "battery_mass_kg": 21.875,
       "equipment_mass_kg": 40.57142857142857,
