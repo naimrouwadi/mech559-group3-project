@@ -11,9 +11,9 @@ import subprocess
 import sys
 import time
 
-from naim import calculate as chassis
-from abdul import calculate as powertrain
-from makram import calculate as lifter
+from calculations.chassis import calculate as chassis
+from calculations.powertrain import calculate as powertrain
+from calculations.lifter import calculate as lifter
 from checks.verify import simple_checks, local_monotonicity
 
 ROOT = Path(__file__).resolve().parent
@@ -113,6 +113,7 @@ def save_text(path, text):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix('.tmp')
+    text = '\n'.join(line.rstrip() for line in text.splitlines()) + '\n'
     temporary.write_text(text, encoding='utf-8')
     temporary.replace(path)
 
@@ -169,7 +170,8 @@ def write_results(path, config, system, checks, trends, trend_note):
 
 
 def fingerprint(config):
-    paths = [Path(config), *sorted(ROOT.glob('*.py')), ROOT/'checks/verify.py']
+    paths = [Path(config), ROOT/'run.py', *sorted((ROOT/'calculations').glob('*.py')),
+             ROOT/'checks/verify.py']
     return tuple((str(p), hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None) for p in paths)
 
 

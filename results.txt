@@ -1,0 +1,272 @@
+MECH559 GROUP 3 - RESULTS
+
+Generated: 2026-10-15T23:45:01.783559+00:00
+
+Naim: calculations included
+Abdul: temporary values (code still blank)
+Makram: temporary values (code still blank)
+The full robot model is unfinished until both partner files are filled.
+
+Chassis mass:             21.084944 kg
+Total vehicle mass:       645.730995 kg
+Maximum stress bound:     12.988415 MPa
+Combined deflection:      0.437942 mm
+Tube material cost:       141.98 USD
+Chassis requirements:     12/12 pass
+
+Calculation checks: passed (beam formulas, hand calculation, balance and input changes).
+Shared outputs settled after 1 pass(es).
+Scope: simple beam calculations, vertical loads and four corner supports.
+These are design checks, not optimization results.
+
+Chassis requirements
+--------------------
+  g                              Check   Calculated Required       Limit  Unit Result
+ g1       Tube stress, all six members  12.98841458       <= 66.66666667   MPa   Pass
+ g2 Vertical deflection upper estimate 0.4379420749       <=           2    mm   Pass
+ g3              Ground gap under load  119.5620579       >=          30    mm   Pass
+ g4                  Braking stability  2.172013389       <= 4.390645763 m²/s²   Pass
+ g5                  Turning stability  1.448008926       <=  2.82581661 m²/s²   Pass
+ g6         Height needed below pallet  388.3963475       <=         400    mm   Pass
+ g7                 Tube material cost  141.9759435       <=        3000   USD   Pass
+ g8            Sideways payload offset           80       <=         350    mm   Pass
+ g9          Lengthwise payload offset          100       <=         525    mm   Pass
+g10                  Inside tube width           42       >=          10    mm   Pass
+g11                 Inside tube height           92       >=          10    mm   Pass
+g12           Corner mount compression 0.5879347676       <= 66.66666667   MPa   Pass
+
+Local monotonicity
+------------------
+Verified at relative steps 0.01, 0.001, 0.0001 and 0.00001, with partner outputs fixed.
++ = increases, - = decreases, blank = unchanged.
+w = tube width, h = tube height, t = wall thickness, L = wheelbase, B = track.
+Signs describe Mass and signed g residuals (g <= 0 is feasible).
+Only chassis dimensions vary; partner outputs stay fixed. Signs are local.
+          w  h  t  L  B
+Response
+Mass      +  +  +  +  +
+g1        -  -  -  +  -
+g2        -  -  -  +  +
+g3        -  -  -  +  +
+g4        -  -  -  -  -
+g5        -  -  -  -  -
+g6           +
+g7        +  +  +  +  +
+g8                    -
+g9                 -
+g10       -     +
+g11          -  +
+g12       +  +  +  -  -
+
+Crossbar hand calculation
+-------------------------
+             Quantity  Direct formula        Python Unit
+          Peak moment     55.45224438   55.45224438  N m
+           Peak shear     163.7201018   163.7201018    N
+          Maximum sag   0.02295882987 0.02295882987   mm
+        Left reaction     163.7201018   163.7201018    N
+       Right reaction     163.7201018   163.7201018    N
+Combined stress bound     1.974376701   1.974376701  MPa
+
+Beam formula checks
+-------------------
+                   Case  Formula moment [N m]  Code moment [N m]  Formula sag [mm]  Code sag [mm]
+     Central point load                 262.5              262.5      0.2425133424   0.2425133424
+           Uniform load              13.78125           13.78125      0.0159149381   0.0159149381
+Point plus uniform load             276.28125          276.28125      0.2584282805   0.2584282805
+
+Response to added partner mass
+------------------------------
+             Input  Added mass [kg]  Vehicle mass change [kg]  Stress change [MPa]  Sag change [mm]
+   battery_mass_kg                1                         1        0.02969556204   0.001364637305
+structural_mass_kg                1                         1        0.01489184164   0.000515916324
+ equipment_mass_kg                1                         1        0.02969556204   0.001364637305
+
+Force and moment balance
+------------------------
+             Verification           Error  Tolerance Unit Result
+     Member force balance               0      1e-07    N   Pass
+    Member moment balance 4.547473509e-13      1e-07  N m   Pass
+   Total supported weight 9.094947018e-13      1e-07    N   Pass
+Left/right moment balance 1.705302566e-13      1e-07  N m   Pass
+Front/back moment balance 1.364242053e-12      1e-07  N m   Pass
+Centred reaction symmetry 4.547473509e-13      1e-07    N   Pass
+
+Tube and mounting properties
+----------------------------
+             Quantity           Value Unit
+            Tube area        0.001136   m2
+Second moment of area 1.441258667e-06   m4
+ First moment of area      1.8064e-05   m3
+          Tube weight      30.2006736  N/m
+     Supported weight     6197.281062    N
+     Allowable stress     66666666.67   Pa
+ Lifter mount spacing    0.7368174808    m
+
+Nine payload positions
+----------------------
+ Case  ex [mm]  ey [mm]  Stress bound [MPa]  Deflection bound [mm]  Smallest support [N]  Largest support [N]
+    1     -100      -80         12.98841458           0.4379420749           1088.850878          2116.565163
+    2     -100        0         11.09962801           0.3788276511           1315.748837          1782.891694
+    3     -100       80         12.98841458           0.4379420749           1088.850878          2116.565163
+    4        0      -80         12.00268601           0.4375281975           1269.034551           1829.60598
+    5        0        0         10.30249665           0.3785091324           1549.320265          1549.320265
+    6        0       80         12.00268601           0.4375281975           1269.034551           1829.60598
+    7      100      -80         12.98841458           0.4379420749           1088.850878          2116.565163
+    8      100        0         11.09962801           0.3788276511           1315.748837          1782.891694
+    9      100       80         12.98841458           0.4379420749           1088.850878          2116.565163
+
+Worst values for each member
+----------------------------
+           Member     M [N m]       V [N]  Bending [MPa]   Shear [MPa]  Stress bound [MPa]  Deflection relative to ends [mm]
+        Left rail 336.7675103 2091.279928    11.68310443    3.27637931         12.98841458                      0.4149832451
+       Right rail 336.7675103 2091.279928    11.68310443    3.27637931         12.98841458                      0.4149832451
+    Rear crossbar 1.849791258 10.57023576  0.06417277137 0.01656024203       0.07029131834                   0.0009494160015
+Middle crossbar 1 55.45224438 163.7201018    1.923743658   0.256498017         1.974376701                     0.02295882987
+Middle crossbar 2 55.45224438 163.7201018    1.923743658   0.256498017         1.974376701                     0.02295882987
+   Front crossbar 1.849791258 10.57023576  0.06417277137 0.01656024203       0.07029131834                   0.0009494160015
+
+Detailed member table units: M in N m; V, RA, RB in N; deflection in m;
+bending, shear and stress bound in Pa; balance errors in N and N m.
+
+All 54 member calculations
+--------------------------
+           Member           M           V      Deflection          RA          RB  Force error    Moment error     Bending       Shear  Stress bound  Case
+        Left rail 336.7675103 2091.279928 0.0004149832451 2116.565163 1542.646796            0 4.547473509e-13 11683104.43  3276379.31   12988414.58     1
+       Right rail 241.0446057 1423.932989  0.000296757325 1449.218225 1088.850878            0 2.273736754e-13 8362295.099   2230856.1   9211847.597     1
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     1
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     1
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     1
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     1
+        Left rail  288.906058 1757.606458 0.0003558688213 1782.891694 1315.748837            0 2.273736754e-13 10022699.76 2753617.705   11099628.01     2
+       Right rail  288.906058 1757.606458 0.0003558688213 1782.891694 1315.748837            0 2.273736754e-13 10022699.76 2753617.705   11099628.01     2
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     2
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     2
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     2
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     2
+        Left rail 241.0446057 1423.932989  0.000296757325 1449.218225 1088.850878            0 2.273736754e-13 8362295.099   2230856.1   9211847.597     3
+       Right rail 336.7675103 2091.279928 0.0004149832451 2116.565163 1542.646796            0 4.547473509e-13 11683104.43  3276379.31   12988414.58     3
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     3
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     3
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     3
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     3
+        Left rail 315.8849772 1804.320744 0.0004145693677  1829.60598  1829.60598            0               0  10958649.7  2826804.33   12002686.01     4
+       Right rail 228.1043911 1243.749315 0.0002965312375 1269.034551 1269.034551            0               0 7913374.483 1948564.834   8603034.955     4
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     4
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     4
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     4
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     4
+        Left rail 271.9946842  1524.03503 0.0003555503026 1549.320265 1549.320265            0 2.273736754e-13 9436012.094 2387684.582   10302496.65     5
+       Right rail 271.9946842  1524.03503 0.0003555503026 1549.320265 1549.320265            0 2.273736754e-13 9436012.094 2387684.582   10302496.65     5
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     5
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     5
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     5
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     5
+        Left rail 228.1043911 1243.749315 0.0002965312375 1269.034551 1269.034551            0               0 7913374.483 1948564.834   8603034.955     6
+       Right rail 315.8849772 1804.320744 0.0004145693677  1829.60598  1829.60598            0               0  10958649.7  2826804.33   12002686.01     6
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     6
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     6
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     6
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     6
+        Left rail 336.7675103 2091.279928 0.0004149832451 1542.646796 2116.565163            0               0 11683104.43  3276379.31   12988414.58     7
+       Right rail 241.0446057 1423.932989  0.000296757325 1088.850878 1449.218225            0               0 8362295.099   2230856.1   9211847.597     7
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     7
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     7
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     7
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     7
+        Left rail  288.906058 1757.606458 0.0003558688213 1315.748837 1782.891694            0               0 10022699.76 2753617.705   11099628.01     8
+       Right rail  288.906058 1757.606458 0.0003558688213 1315.748837 1782.891694            0               0 10022699.76 2753617.705   11099628.01     8
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     8
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     8
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     8
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     8
+        Left rail 241.0446057 1423.932989  0.000296757325 1088.850878 1449.218225            0               0 8362295.099   2230856.1   9211847.597     9
+       Right rail 336.7675103 2091.279928 0.0004149832451 1542.646796 2116.565163            0               0 11683104.43  3276379.31   12988414.58     9
+    Rear crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     9
+Middle crossbar 1 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     9
+Middle crossbar 2 55.45224438 163.7201018 2.295882987e-05 163.7201018 163.7201018            0               0 1923743.658  256498.017   1974376.701     9
+   Front crossbar 1.849791258 10.57023576 9.494160015e-07 10.57023576 10.57023576            0 8.881784197e-16 64172.77137 16560.24203   70291.31834     9
+
+Shared outputs used by the three calculations
+{
+  "powertrain": {
+    "battery_mass_kg": 21.875,
+    "equipment_mass_kg": 40.57142857142857,
+    "braking_accel_m_s2": 1.5,
+    "turning_accel_m_s2": 1.0
+  },
+  "lifter": {
+    "structural_mass_kg": 48.19962249245495,
+    "lowered_height_m": 0.1483963474507401,
+    "raised_height_m": 0.21,
+    "arm_length_m": 0.75,
+    "arm_depth_m": 0.05,
+    "plate_thickness_m": 0.02
+  },
+  "chassis": {
+    "frame_mass_kg": 21.084944000000014,
+    "vehicle_mass_kg": 645.7309950638836,
+    "cg_height_m": 0.96533928389144,
+    "wheelbase_m": 1.05,
+    "track_width_m": 0.7,
+    "tube_height_m": 0.1,
+    "ground_clearance_m": 0.12,
+    "max_deflection_m": 0.0004379420749273524
+  }
+}
+
+Inputs used for this run
+{
+  "shared": {
+    "payload_mass_kg": 500.0,
+    "gravity_m_s2": 9.81,
+    "ground_clearance_m": 0.12,
+    "pallet_underside_m": 0.4,
+    "entry_gap_m": 0.02,
+    "payload_cg_height_m": 1.18,
+    "wheel_mass_kg": 14.0,
+    "wheel_cg_height_m": 0.075
+  },
+  "chassis": {
+    "tube_width_m": 0.05,
+    "tube_height_m": 0.1,
+    "wall_thickness_m": 0.004,
+    "wheelbase_m": 1.05,
+    "track_width_m": 0.7,
+    "density_kg_m3": 2710.0,
+    "young_modulus_Pa": 69000000000.0,
+    "effective_yield_Pa": 100000000.0,
+    "strength_factor": 1.5,
+    "bracket_mass_kg": 6.0,
+    "payload_offset_x_m": 0.1,
+    "payload_offset_y_m": 0.08,
+    "deflection_limit_m": 0.002,
+    "minimum_ground_gap_m": 0.03,
+    "minimum_inside_m": 0.01,
+    "corner_mount_area_m2": 0.0036,
+    "battery_cg_height_m": 0.17,
+    "equipment_cg_height_m": 0.23,
+    "stability_factor": 1.5,
+    "tube_price_USD_kg": 8.0,
+    "material_use_fraction": 0.85,
+    "cost_limit_USD": 3000.0
+  },
+  "powertrain": {},
+  "lifter": {},
+  "temporary_partner_values": {
+    "powertrain": {
+      "battery_mass_kg": 21.875,
+      "equipment_mass_kg": 40.57142857142857,
+      "braking_accel_m_s2": 1.5,
+      "turning_accel_m_s2": 1.0
+    },
+    "lifter": {
+      "structural_mass_kg": 48.19962249245495,
+      "lowered_height_m": 0.1483963474507401,
+      "raised_height_m": 0.21,
+      "arm_length_m": 0.75,
+      "arm_depth_m": 0.05,
+      "plate_thickness_m": 0.02
+    }
+  }
+}

@@ -2,7 +2,7 @@
 from copy import deepcopy
 import numpy as np
 import pandas as pd
-from naim import beam, calculate
+from calculations.chassis import beam, calculate
 
 
 def simple_checks(config, system):
