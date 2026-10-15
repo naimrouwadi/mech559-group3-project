@@ -35,7 +35,7 @@
   },
   "powertrain": {},
   "lifter": {},
-  "provisional_interfaces": {
+  "temporary_partner_values": {
     "powertrain": {
       "battery_mass_kg": 21.875,
       "equipment_mass_kg": 40.57142857142857,
@@ -50,10 +50,5 @@
       "arm_depth_m": 0.05,
       "plate_thickness_m": 0.02
     }
-  },
-  "coupling": {
-    "max_iterations": 50,
-    "relative_tolerance": 1e-09,
-    "absolute_tolerance": 1e-10
   }
 }
