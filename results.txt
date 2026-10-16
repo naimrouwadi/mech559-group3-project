@@ -1,6 +1,6 @@
 MECH559 GROUP 3 - CHASSIS RESULTS
 
-Generated: 2026-10-16T01:38:11.148576+00:00
+Generated: 2026-10-16T04:25:56.169507+00:00
 
 Standalone chassis calculation using the saved input assumptions.
 Powertrain and lifter masses and dimensions are fixed assumptions.
@@ -9,13 +9,44 @@ This report contains no calculations from uploaded partner files.
 Chassis mass:             21.084944 kg
 Total vehicle mass:       645.730995 kg
 Maximum stress bound:     12.988415 MPa
-Combined deflection:      0.437942 mm
+Combined deflection:      0.438482 mm
+Caster tube compression:  1.863174 MPa
+Caster tube shortening:   0.00054005 mm
 Tube material cost:       141.98 USD
 Chassis requirements:     12/12 pass
 
 Calculation checks: passed (beam formulas, hand calculation, balance and input changes).
 Scope: simple beams, vertical loads and four corner supports.
 These are design checks, not optimization results.
+Sprint 2 baseline: 16 October 2026; mounting positions confirmed.
+First SolidWorks chassis prototype completed; see the notebook figure.
+
+Assumptions used for every verification
+---------------------------------------
+                   Item                                                                                  Assumption
+Support-centre geometry                                     1050 mm rail span; 700 mm crossbar span; four crossbars
+           Tube section                               50 x 100 x 4 mm; 100 mm vertical; sharp-corner hollow section
+               Material                         E = 69 GPa; density = 2710 kg/m3; assumed effective yield = 100 MPa
+         Strength limit                                                                       100/1.5 = 66.6667 MPa
+          Support model       Simply supported members; four level caster contacts; no drive-wheel vertical support
+      Payload positions                               Nine combinations: ex = -100, 0, +100 mm; ey = -80, 0, +80 mm
+              Load path         Payload/lifter at four confirmed rail mounts; battery/equipment on middle crossbars
+           Caster tubes                         Same 1136 mm2 hollow area; 20 mm axial height; centred normal force
+       Caster packaging                     Assumed 100 mm total assembly height + 20 mm tube = 120 mm unloaded gap
+        Mass accounting 6 kg mounts include 0.2463 kg of caster tubes; 14 kg unsprung mass excluded from rail loads
+                  Scope         Static vertical member loads; linear elasticity; tipping checks for braking/turning
+        Omitted effects   Joint moment transfer, torsion, shear deformation, local wall effects, impact and fatigue
+
+Shared mass accounting
+----------------------
+                                Mass          kg
+            Payload including pallet         500
+Chassis including mounting allowance   21.084944
+                   Structural lifter 48.19962249
+                             Battery      21.875
+ Equipment including traction motors 40.57142857
+             Unsprung wheels/casters          14
+                       Total vehicle 645.7309951
 
 Raised lifting configuration
 ----------------------------
@@ -24,7 +55,7 @@ The raised lower pin/roller footprint is centered lengthwise on the chassis.
 Pin-to-pin rise = (210.000 - 50.000 - 20.000) = 140.000 mm.
 Lower span = sqrt(750.000^2 - 140.000^2) = 736.817481 mm.
 x = (L +/- span)/2: 156.591260, 893.408740 mm; y = +/- 350.000 mm.
-Rail alignment in y is an assumption; these positions are not a confirmed base bolt pattern.
+The team has confirmed the lifter load positions and their rail alignment.
 Centered payload: each lifter load = (payload mass + lifter mass)*g/4.
 Battery and equipment weight is split equally between the two middle crossbar centers.
 Tube self-weight and bracket weight are added separately by the member calculations.
@@ -68,8 +99,8 @@ Chassis requirements
 --------------------
   g                              Check   Calculated Required       Limit  Unit Result
  g1       Tube stress, all six members  12.98841458       <= 66.66666667   MPa   Pass
- g2 Vertical deflection upper estimate 0.4379420749       <=           2    mm   Pass
- g3              Ground gap under load  119.5620579       >=          30    mm   Pass
+ g2 Vertical deflection upper estimate 0.4384821252       <=           2    mm   Pass
+ g3              Ground gap under load  119.5615179       >=          30    mm   Pass
  g4                  Braking stability  2.172013389       <= 4.390645763 m²/s²   Pass
  g5                  Turning stability  1.448008926       <=  2.82581661 m²/s²   Pass
  g6         Height needed below pallet  388.3963475       <=         400    mm   Pass
@@ -78,7 +109,7 @@ Chassis requirements
  g9          Lengthwise payload offset          100       <=         525    mm   Pass
 g10                  Inside tube width           42       >=          10    mm   Pass
 g11                 Inside tube height           92       >=          10    mm   Pass
-g12           Corner mount compression 0.5879347676       <= 66.66666667   MPa   Pass
+g12            Caster tube compression  1.863173559       <= 66.66666667   MPa   Pass
 
 Local monotonicity
 ------------------
@@ -101,7 +132,7 @@ g8                    -
 g9                 -
 g10       -     +
 g11          -  +
-g12       +  +  +  -  -
+g12       -  -  -  -  -
 
 Crossbar hand calculation
 -------------------------
@@ -123,9 +154,9 @@ Point plus uniform load             276.28125          276.28125      0.25842828
 Response to added assumed mass
 ------------------------------
              Input  Added mass [kg]  Vehicle mass change [kg]  Stress change [MPa]  Sag change [mm]
-   battery_mass_kg                1                         1        0.02969556204   0.001364637305
-structural_mass_kg                1                         1        0.01489184164   0.000515916324
- equipment_mass_kg                1                         1        0.02969556204   0.001364637305
+   battery_mass_kg                1                         1        0.02969556204    0.00136526307
+structural_mass_kg                1                         1        0.01489184164  0.0005165420895
+ equipment_mass_kg                1                         1        0.02969556204    0.00136526307
 
 Force and moment balance
 ------------------------
@@ -139,29 +170,29 @@ Centred reaction symmetry 4.547473509e-13      1e-07    N   Pass
 
 Tube and raised-load geometry properties
 ----------------------------------------
-                             Quantity           Value Unit
-                            Tube area        0.001136   m2
-                Second moment of area 1.441258667e-06   m4
-                 First moment of area      1.8064e-05   m3
-                          Tube weight      30.2006736  N/m
-                     Supported weight     6197.281062    N
-                     Allowable stress     66666666.67   Pa
-     Raised lifter load-point spacing    0.7368174808    m
-      Raised pin-to-pin vertical rise            0.14    m
-Assumed transverse load-point spacing             0.7    m
+                               Quantity           Value Unit
+                              Tube area        0.001136   m2
+                  Second moment of area 1.441258667e-06   m4
+                   First moment of area      1.8064e-05   m3
+                            Tube weight      30.2006736  N/m
+                       Supported weight     6197.281062    N
+                       Allowable stress     66666666.67   Pa
+       Raised lifter load-point spacing    0.7368174808    m
+        Raised pin-to-pin vertical rise            0.14    m
+Confirmed transverse load-point spacing             0.7    m
 
 Nine payload positions
 ----------------------
  Case  ex [mm]  ey [mm]  Stress bound [MPa]  Deflection bound [mm]  Smallest support [N]  Largest support [N]
-    1     -100      -80         12.98841458           0.4379420749           1088.850878          2116.565163
-    2     -100        0         11.09962801           0.3788276511           1315.748837          1782.891694
-    3     -100       80         12.98841458           0.4379420749           1088.850878          2116.565163
-    4        0      -80         12.00268601           0.4375281975           1269.034551           1829.60598
-    5        0        0         10.30249665           0.3785091324           1549.320265          1549.320265
-    6        0       80         12.00268601           0.4375281975           1269.034551           1829.60598
-    7      100      -80         12.98841458           0.4379420749           1088.850878          2116.565163
-    8      100        0         11.09962801           0.3788276511           1315.748837          1782.891694
-    9      100       80         12.98841458           0.4379420749           1088.850878          2116.565163
+    1     -100      -80         12.98841458           0.4384821252           1088.850878          2116.565163
+    2     -100        0         11.09962801           0.3792825633           1315.748837          1782.891694
+    3     -100       80         12.98841458           0.4384821252           1088.850878          2116.565163
+    4        0      -80         12.00268601            0.437995029           1269.034551           1829.60598
+    5        0        0         10.30249665           0.3789044479           1549.320265          1549.320265
+    6        0       80         12.00268601            0.437995029           1269.034551           1829.60598
+    7      100      -80         12.98841458           0.4384821252           1088.850878          2116.565163
+    8      100        0         11.09962801           0.3792825633           1315.748837          1782.891694
+    9      100       80         12.98841458           0.4384821252           1088.850878          2116.565163
 
 Worst values for each member
 ----------------------------
@@ -172,6 +203,72 @@ Worst values for each member
 Middle crossbar 1 55.45224438 163.7201018    1.923743658   0.256498017         1.974376701                     0.02295882987
 Middle crossbar 2 55.45224438 163.7201018    1.923743658   0.256498017         1.974376701                     0.02295882987
    Front crossbar 1.849791258 10.57023576  0.06417277137 0.01656024203       0.07029131834                   0.0009494160015
+
+Verification 1: Two middle crossbars
+------------------------------------
+           Member  Formula moment [N m]  Python moment [N m]  Formula sag [mm]  Python sag [mm]  Formula stress [MPa]  Python stress [MPa]  Maximum relative error
+Middle crossbar 1           55.45224438          55.45224438     0.02295882987    0.02295882987           1.974376701          1.974376701         1.281359742e-16
+Middle crossbar 2           55.45224438          55.45224438     0.02295882987    0.02295882987           1.974376701          1.974376701         1.281359742e-16
+
+Verification 2: Right and left rails
+------------------------------------
+    Member  Formula moment [N m]  Python moment [N m]  Formula sag [mm]  Python sag [mm]  Formula stress [MPa]  Python stress [MPa]  Maximum relative error
+Right rail           336.7675103          336.7675103      0.4149832451     0.4149832451           12.98841458          12.98841458         1.046099647e-15
+ Left rail           336.7675103          336.7675103      0.4149832451     0.4149832451           12.98841458          12.98841458         1.046099647e-15
+
+Verification 3: Front and rear crossbars
+----------------------------------------
+        Member  Formula moment [N m]  Python moment [N m]  Formula sag [mm]  Python sag [mm]  Formula stress [MPa]  Python stress [MPa]  Maximum relative error
+Front crossbar           1.849791258          1.849791258   0.0009494160015  0.0009494160015         0.07029131834        0.07029131834         5.576012951e-16
+ Rear crossbar           1.849791258          1.849791258   0.0009494160015  0.0009494160015         0.07029131834        0.07029131834         5.576012951e-16
+
+Caster tubes: combined positive payload offset
+----------------------------------------------
+     Caster  Normal force [N]  Compression [MPa]  Shortening [mm]
+  Rear left       1088.850878       0.9584954909    0.00027782478
+ Front left       1449.218225        1.275720268  0.0003697739908
+ Rear right       1542.646796        1.357963729   0.000393612675
+Front right       2116.565163        1.863173559   0.000540050307
+
+Verification 4: Overall conclusion
+----------------------------------
+                          Quantity           Value  Unit
+       Frame mass including mounts       21.084944    kg
+               Loaded vehicle mass     645.7309951    kg
+Maximum frame stress bound (rails)     12.98841458   MPa
+                  Maximum rail sag    0.4149832451    mm
+       Maximum middle-crossbar sag   0.02295882987    mm
+          Maximum end-crossbar sag 0.0009494160015    mm
+        Maximum caster compression     1.863173559   MPa
+         Maximum caster shortening  0.000540050307    mm
+ Total displacement upper estimate    0.4384821252    mm
+      Smallest corner normal force     1088.850878     N
+       Largest corner normal force     2116.565163     N
+               Requirements passed              12 of 12
+
+One-percent increases in chassis dimensions
+-------------------------------------------
+Variable  Baseline [mm]  Increased [mm]  Mass change [kg]  Stress change [MPa]  Sag change [mm]  Caster stress change [MPa]  Mass change [%]  Stress change [%]  Sag change [%]  Caster stress change [%]
+       w             50            50.5          0.053116       -0.06853414338  -0.002750667979             -0.006423181796     0.2519143518       -0.527655958   -0.6273158747             -0.3447441471
+       h            100             101          0.106232        -0.1775527043   -0.01072598386              -0.01280144624     0.5038287036       -1.367008292    -2.446162167             -0.6870774959
+       t              4            4.04      0.1422658944        -0.1098359845   -0.00361066462               -0.0171031277     0.6747273998      -0.8456458166   -0.8234462507             -0.9179567635
+       L           1050          1060.5        0.06464976         0.3064535315    0.02032223413             -0.002361466989     0.3066157539        2.359437556     4.634677894             -0.1267443378
+       B            700             707        0.08619968       -0.01742454328  0.0001629915592              -0.00272208891     0.4088210052       -0.134154505   0.03717176819             -0.1460995889
+
+Sensitivity to adding 1 kg to shared mass inputs
+------------------------------------------------
+     Added 1 kg to  Stress change [MPa]  Sag change [mm]  Caster stress change [MPa]  Corner reaction change [N]
+   battery_mass_kg        0.02969556204    0.00136526307              0.002158890845                      2.4525
+ equipment_mass_kg        0.02969556204    0.00136526307              0.002158890845                      2.4525
+structural_mass_kg        0.01489184164  0.0005165420895              0.002158890845                      2.4525
+
+Interpretation: the rails govern frame stress and most displacement.
+A 1% increase in tube height changes mass by +0.504% and total sag by -2.446%.
+A 1% increase in wheelbase changes stress by +2.359% and total sag by +4.635%.
+Battery/equipment changes also bend the middle bars; lifter mass enters at the rail mounts.
+These are local responses with the other inputs held fixed.
+Next sprint: constrained chassis mass optimization, convergence/KKT checks and optimum verification.
+Hardware masses, material properties and load-sharing assumptions still require physical validation.
 
 Detailed member table units: M in N m; V, RA, RB in N; deflection in m;
 bending, shear and stress bound in Pa; balance errors in N and N m.
@@ -262,7 +359,7 @@ Saved input assumptions
     "deflection_limit_m": 0.002,
     "minimum_ground_gap_m": 0.03,
     "minimum_inside_m": 0.01,
-    "corner_mount_area_m2": 0.0036,
+    "caster_tube_height_m": 0.02,
     "battery_cg_height_m": 0.17,
     "equipment_cg_height_m": 0.23,
     "stability_factor": 1.5,

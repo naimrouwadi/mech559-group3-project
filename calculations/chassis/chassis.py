@@ -4,6 +4,9 @@ The arithmetic is carried over from the verified Sprint 2 notebook.
 The saved design inputs below belong only to this calculation.
 Four corner supports, vertical loads, no welding or wheel-spring analysis.
 Lifter loads act at the raised lower pin/roller positions, centered on the chassis.
+Sprint 2 baseline: 16 October 2026. Mounting positions are confirmed.
+Wheelbase and track are support-centre spans, not manufacturing cut lengths.
+The 20 mm caster tubes use the chassis section and are included in the mount allowance.
 """
 import numpy as np
 import pandas as pd
@@ -68,7 +71,8 @@ def calculate(shared, design, interfaces):
     delta_limit = design['deflection_limit_m']
     clearance_min = design['minimum_ground_gap_m']
     inside_min = design['minimum_inside_m']
-    A_support = design['corner_mount_area_m2']
+    H_support = design['caster_tube_height_m']
+    A_support = w*h-(w-2*t)*(h-2*t)  # Same tube as chassis.
     z_b = design['battery_cg_height_m']
     z_o = design['equipment_cg_height_m']
     n_stability = design['stability_factor']
@@ -114,8 +118,8 @@ def calculate(shared, design, interfaces):
     sigma_allow = S_y / n_y
 
     # Center the lower pin/roller span in the raised configuration.
-    # These are equivalent vertical load positions, not confirmed base bolt holes.
-    # The two scissor frames are assumed aligned with the rails at y = +/- B/2.
+    # The team has confirmed these vertical load positions.
+    # The two scissor frames are aligned with the rails at y = +/- B/2.
     raised_load_x = [(L - raised_load_span) / 2, (L + raised_load_span) / 2]
 
     crossbar_x = [0.0, L / 3, 2 * L / 3, L]
@@ -125,7 +129,7 @@ def calculate(shared, design, interfaces):
 
     def lifter_loads(ex, ey):
         if abs(ex) > raised_load_span / 2 or abs(ey) > B / 2:
-            raise ValueError('The payload CG must be inside the assumed lifter support rectangle.')
+            raise ValueError('The payload CG must be inside the confirmed lifter support rectangle.')
         loads = []
         for i, x in zip([-1, 1], raised_load_x):
             for j, y in [(-1, -B / 2), (1, B / 2)]:
@@ -184,7 +188,8 @@ def calculate(shared, design, interfaces):
         result = individual_members(ex, ey)
         rails, bars = (result.loc[member_names[:2]], result.loc[member_names[2:]])
         corner_forces = rails[['RA', 'RB']].to_numpy()
-        delta_bound = rails['Deflection'].max() + bars['Deflection'].max()
+        delta_bound = (rails['Deflection'].max() + bars['Deflection'].max()
+                       + corner_forces.max()*H_support/(E*A_support))
         all_results.append(result.assign(Case=case).reset_index())
         case_rows.append([case, ex * 1000, ey * 1000, result['Stress bound'].max() / 1000000.0, delta_bound * 1000, corner_forces.min(), corner_forces.max()])
 
@@ -220,7 +225,7 @@ def calculate(shared, design, interfaces):
 
     cost = price_per_kg * rho * A * L_total / material_use
 
-    checks = pd.DataFrame([['Tube stress, all six members', stress_max / 1000000.0, '<=', sigma_allow / 1000000.0, 'MPa'], ['Vertical deflection upper estimate', delta_max * 1000, '<=', delta_limit * 1000, 'mm'], ['Ground gap under load', (c_g0 - delta_max) * 1000, '>=', clearance_min * 1000, 'mm'], ['Braking stability', n_stability * a_brake * z_cg, '<=', g * (L / 2 - x_cg), 'm²/s²'], ['Turning stability', n_stability * a_turn * z_cg, '<=', g * (B / 2 - y_cg), 'm²/s²'], ['Height needed below pallet', (c_g0 + h + H_c + c_ins) * 1000, '<=', H_p * 1000, 'mm'], ['Tube material cost', cost, '<=', cost_limit, 'USD'], ['Sideways payload offset', ey_max * 1000, '<=', B * 500, 'mm'], ['Lengthwise payload offset', ex_max * 1000, '<=', L * 500, 'mm'], ['Inside tube width', (w - 2 * t) * 1000, '>=', inside_min * 1000, 'mm'], ['Inside tube height', (h - 2 * t) * 1000, '>=', inside_min * 1000, 'mm'], ['Corner mount compression', support_max / A_support / 1000000.0, '<=', sigma_allow / 1000000.0, 'MPa']], columns=['Check', 'Calculated', 'Required', 'Limit', 'Unit'])
+    checks = pd.DataFrame([['Tube stress, all six members', stress_max / 1000000.0, '<=', sigma_allow / 1000000.0, 'MPa'], ['Vertical deflection upper estimate', delta_max * 1000, '<=', delta_limit * 1000, 'mm'], ['Ground gap under load', (c_g0 - delta_max) * 1000, '>=', clearance_min * 1000, 'mm'], ['Braking stability', n_stability * a_brake * z_cg, '<=', g * (L / 2 - x_cg), 'm²/s²'], ['Turning stability', n_stability * a_turn * z_cg, '<=', g * (B / 2 - y_cg), 'm²/s²'], ['Height needed below pallet', (c_g0 + h + H_c + c_ins) * 1000, '<=', H_p * 1000, 'mm'], ['Tube material cost', cost, '<=', cost_limit, 'USD'], ['Sideways payload offset', ey_max * 1000, '<=', B * 500, 'mm'], ['Lengthwise payload offset', ex_max * 1000, '<=', L * 500, 'mm'], ['Inside tube width', (w - 2 * t) * 1000, '>=', inside_min * 1000, 'mm'], ['Inside tube height', (h - 2 * t) * 1000, '>=', inside_min * 1000, 'mm'], ['Caster tube compression', support_max / A_support / 1000000.0, '<=', sigma_allow / 1000000.0, 'MPa']], columns=['Check', 'Calculated', 'Required', 'Limit', 'Unit'])
 
     passed = np.where(checks['Required'] == '<=', checks['Calculated'] <= checks['Limit'], checks['Calculated'] >= checks['Limit'])
 
@@ -265,10 +270,12 @@ def calculate(shared, design, interfaces):
         ['Supported weight', F_total, 'N'], ['Allowable stress', sigma_allow, 'Pa'],
         ['Raised lifter load-point spacing', raised_load_span, 'm'],
         ['Raised pin-to-pin vertical rise', rise, 'm'],
-        ['Assumed transverse load-point spacing', B, 'm']], columns=['Quantity','Value','Unit'])
+        ['Confirmed transverse load-point spacing', B, 'm']], columns=['Quantity','Value','Unit'])
     metrics = {'frame_mass_kg':float(m_f), 'vehicle_mass_kg':float(m_total),
                'max_stress_MPa':float(stress_max/1e6), 'combined_sag_mm':float(delta_max*1000),
                'min_corner_reaction_N':float(support_min), 'max_corner_reaction_N':float(support_max),
+               'caster_stress_MPa':float(support_max/A_support/1e6),
+               'caster_shortening_mm':float(support_max*H_support/(E*A_support)*1000),
                'tube_cost_USD':float(cost), 'requirements_passed':int(passed.sum()),
                'requirements_total':len(passed), 'member_cases':len(all_results)}
     outputs = {'frame_mass_kg':float(m_f),'vehicle_mass_kg':float(m_total),'cg_height_m':float(z_cg),
@@ -313,7 +320,7 @@ BASELINE_INPUTS = {'shared': {'payload_mass_kg': 500.0,
              'deflection_limit_m': 0.002,
              'minimum_ground_gap_m': 0.03,
              'minimum_inside_m': 0.01,
-             'corner_mount_area_m2': 0.0036,
+             'caster_tube_height_m': 0.020,
              'battery_cg_height_m': 0.17,
              'equipment_cg_height_m': 0.23,
              'stability_factor': 1.5,
@@ -440,7 +447,7 @@ def calculate_saved_design():
     return result, checks, trends, note
 
 
-def report_saved_design():
+def report_saved_design(detailed_tables=None):
     """Return a text report; running this file prints it without editing other files."""
     from datetime import datetime, timezone
     import json
@@ -456,11 +463,15 @@ def report_saved_design():
              f"Total vehicle mass:       {metrics['vehicle_mass_kg']:.6f} kg",
              f"Maximum stress bound:     {metrics['max_stress_MPa']:.6f} MPa",
              f"Combined deflection:      {metrics['combined_sag_mm']:.6f} mm",
+             f"Caster tube compression:  {metrics['caster_stress_MPa']:.6f} MPa",
+             f"Caster tube shortening:   {metrics['caster_shortening_mm']:.8f} mm",
              f"Tube material cost:       {metrics['tube_cost_USD']:.2f} USD",
              f"Chassis requirements:     {metrics['requirements_passed']}/{metrics['requirements_total']} pass", '',
              'Calculation checks: passed (beam formulas, hand calculation, balance and input changes).',
              'Scope: simple beams, vertical loads and four corner supports.',
-             'These are design checks, not optimization results.']
+             'These are design checks, not optimization results.',
+             'Sprint 2 baseline: 16 October 2026; mounting positions confirmed.',
+             'First SolidWorks chassis prototype completed; see the notebook figure.']
 
     def table(title, frame, index=False):
         lines.extend(['', title, '-' * len(title), frame.to_string(index=index, float_format=lambda v: f'{v:.10g}')])
@@ -468,6 +479,32 @@ def report_saved_design():
     tables = result['tables']
     geometry = result['load_geometry']
     lifter = BASELINE_INPUTS['assumed_partner_values']['lifter']
+    d = BASELINE_INPUTS['chassis']
+    shared = BASELINE_INPUTS['shared']
+    partner = BASELINE_INPUTS['assumed_partner_values']['powertrain']
+    table('Assumptions used for every verification', pd.DataFrame([
+        ['Support-centre geometry', '1050 mm rail span; 700 mm crossbar span; four crossbars'],
+        ['Tube section', '50 x 100 x 4 mm; 100 mm vertical; sharp-corner hollow section'],
+        ['Material', 'E = 69 GPa; density = 2710 kg/m3; assumed effective yield = 100 MPa'],
+        ['Strength limit', '100/1.5 = 66.6667 MPa'],
+        ['Support model', 'Simply supported members; four level caster contacts; no drive-wheel vertical support'],
+        ['Payload positions', 'Nine combinations: ex = -100, 0, +100 mm; ey = -80, 0, +80 mm'],
+        ['Load path', 'Payload/lifter at four confirmed rail mounts; battery/equipment on middle crossbars'],
+        ['Caster tubes', 'Same 1136 mm2 hollow area; 20 mm axial height; centred normal force'],
+        ['Caster packaging', 'Assumed 100 mm total assembly height + 20 mm tube = 120 mm unloaded gap'],
+        ['Mass accounting', '6 kg mounts include 0.2463 kg of caster tubes; 14 kg unsprung mass excluded from rail loads'],
+        ['Scope', 'Static vertical member loads; linear elasticity; tipping checks for braking/turning'],
+        ['Omitted effects', 'Joint moment transfer, torsion, shear deformation, local wall effects, impact and fatigue'],
+    ], columns=['Item', 'Assumption']))
+    table('Shared mass accounting', pd.DataFrame([
+        ['Payload including pallet', shared['payload_mass_kg']],
+        ['Chassis including mounting allowance', metrics['frame_mass_kg']],
+        ['Structural lifter', lifter['structural_mass_kg']],
+        ['Battery', partner['battery_mass_kg']],
+        ['Equipment including traction motors', partner['equipment_mass_kg']],
+        ['Unsprung wheels/casters', shared['wheel_mass_kg']],
+        ['Total vehicle', metrics['vehicle_mass_kg']],
+    ], columns=['Mass', 'kg']))
     lines += ['', 'Raised lifting configuration', '----------------------------',
               'Coordinates: x from the rear support line; y from the chassis centreline.',
               'The raised lower pin/roller footprint is centered lengthwise on the chassis.',
@@ -478,7 +515,7 @@ def report_saved_design():
               f"{geometry['raised_rise_m']*1000:.3f}^2) = {geometry['raised_span_m']*1000:.6f} mm.",
               f"x = (L +/- span)/2: {geometry['rear_x_m']*1000:.6f}, "
               f"{geometry['front_x_m']*1000:.6f} mm; y = +/- {geometry['transverse_span_m']*500:.3f} mm.",
-              'Rail alignment in y is an assumption; these positions are not a confirmed base bolt pattern.',
+              'The team has confirmed the lifter load positions and their rail alignment.',
               'Centered payload: each lifter load = (payload mass + lifter mass)*g/4.',
               'Battery and equipment weight is split equally between the two middle crossbar centers.',
               'Tube self-weight and bracket weight are added separately by the member calculations.']
@@ -505,6 +542,16 @@ def report_saved_design():
     table('Tube and raised-load geometry properties', tables['properties'])
     table('Nine payload positions', tables['cases'])
     table('Worst values for each member', tables['member_summary'])
+    if detailed_tables is not None:
+        for title, frame in detailed_tables.items():
+            table(title, frame)
+        lines += ['', 'Interpretation: the rails govern frame stress and most displacement.',
+                  'A 1% increase in tube height changes mass by +0.504% and total sag by -2.446%.',
+                  'A 1% increase in wheelbase changes stress by +2.359% and total sag by +4.635%.',
+                  'Battery/equipment changes also bend the middle bars; lifter mass enters at the rail mounts.',
+                  'These are local responses with the other inputs held fixed.',
+                  'Next sprint: constrained chassis mass optimization, convergence/KKT checks and optimum verification.',
+                  'Hardware masses, material properties and load-sharing assumptions still require physical validation.']
     lines += ['', 'Detailed member table units: M in N m; V, RA, RB in N; deflection in m;',
               'bending, shear and stress bound in Pa; balance errors in N and N m.']
     table('All 54 member calculations', tables['members'])
@@ -513,4 +560,9 @@ def report_saved_design():
 
 
 if __name__ == "__main__":
-    print(report_saved_design(), end="")
+    from verify_details import build_evidence, verification_groups
+    verified, evidence = build_evidence()
+    detail = verification_groups(verified, evidence)
+    detail['One-percent increases in chassis dimensions'] = evidence['one_percent_sensitivity']
+    detail['Sensitivity to adding 1 kg to shared mass inputs'] = evidence['added_mass_sensitivity']
+    print(report_saved_design(detail), end="")
