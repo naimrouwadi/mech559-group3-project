@@ -1,0 +1,78 @@
+CHASSIS SPRINT 2 CODE AND NUMERICAL AUDIT
+16 October 2026
+
+Scope
+Current chassis Python, both notebooks, the original notebook's Python export,
+the live Overleaf chassis Sprint 2 tables and hand-calculation appendix, and the
+separate SolidWorks dimension/cut-list guide. Partner code was not modified.
+Overleaf: https://www.overleaf.com/project/6ab1c595e11de71f866988d0
+
+Result
+No numerical mismatch was found in the checked analytical baseline values.
+283 numeric comparisons passed, including current paper requirements, member
+verification, caster, sensitivity and appendix tables, and input consistency.
+The model remains a preliminary analytical model under its documented assumptions.
+
+Verified baseline
+Tube section: 50 x 100 x 4 mm; 100 mm vertical for beam bending.
+Support-centre rail/crossbar spans: 1050 / 700 mm.
+Crossbars: x = 0, 350, 700, 1050 mm from the rear support.
+Lifter mounts: x = 156.5912596 and 893.4087404 mm; y = +/-350 mm.
+Caster tube axial height: assumed 20 mm; section area 1136 mm2.
+Payload: 500 kg; battery: 21.875 kg; structural lifter: 48.19962249 kg.
+Supported equipment: 40.57142857 kg; unsprung allowance: 14 kg.
+Frame including 6 kg mount allowance: 21.084944 kg.
+Loaded vehicle: 645.7309950639 kg.
+Maximum rail/frame stress bound: 12.9884145787 MPa.
+Total deflection upper estimate: 0.4384821252 mm.
+Maximum caster compression: 1.8631735593 MPa.
+Maximum caster shortening: 0.0005400503 mm.
+All 12 chassis requirements pass; all are inactive at the baseline.
+
+Code corrections
+1. The original notebook verification previously reset other inputs to saved
+   values when testing added mass or computing detailed results and local trends.
+   It now carries all current notebook inputs through those calculations.
+   Regression: all 16 original notebook cells pass after changing tube height
+   to 101 mm and battery mass to 23.875 kg; results match the repository model.
+2. Both implementations now reject zero, negative, non-finite and geometrically
+   incompatible caster-tube heights instead of allowing false shortening values.
+
+Execution and independent checks
+- Original notebook: all 16 code cells executed.
+- Repository notebook: all 12 code cells executed.
+- Both standalone Python entry points executed successfully.
+- 54 independent beam comparisons and 36 independent corner-force comparisons.
+- Largest relative difference in the baseline member verification: 1.05e-15.
+- Standard central-point, distributed, combined, zero and support-load checks.
+- Force balance, both horizontal moment balances, and mirrored loading.
+- Local trends agree across four step sizes and three difference directions.
+- 20 random asymmetric beam cases checked against independent closed forms and
+  equivalent metre/Pa versus millimetre/MPa calculations.
+- 10 additional dimension sets within the stated bounds compared across the
+  original and repository implementations (including infeasible requirements).
+- Six regression-test methods passed across the repository and original folder.
+
+Dimension and mass distinction still requiring CAD reconciliation
+The model uses 2(1.050)+4(0.700) = 4.900 m of analytical centreline tube length.
+The suggested continuous-rail butt-joint cut list uses 2(1.100)+4(0.650) = 4.800 m.
+With the same section, density and 6 kg allowance, that cut layout gives
+20.777088 kg, which is 0.307856 kg below the analytical estimate.
+This is a documented joint/cut-length approximation, not a verified SolidWorks
+mass-property result. The actual prototype's cut geometry, assigned material,
+included mounting parts and mass properties must be checked in SolidWorks before
+claiming an exact manufactured mass. Analytical support spans are not cut lengths.
+
+Limits
+The audit verifies calculations and cross-file consistency. It does not measure
+material strength, hardware masses, support load sharing or actual CAD dimensions.
+The assumed effective yield, 6 kg mount allowance, caster packaging and four-corner
+vertical support idealization remain modelling inputs. Joints, torsion, impacts,
+fatigue, local tube-wall effects and horizontal lifter forces remain outside scope.
+
+Repeat repository regression checks
+python -m unittest discover -s tests -v
+python calculations/chassis/verify_details.py
+
+Repeat original-notebook input regression checks from its folder
+python test_chassis_inputs.py -v

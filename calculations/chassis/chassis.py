@@ -93,6 +93,8 @@ def calculate(shared, design, interfaces):
     n_c = 4  # Fixed topology: two rails, four crossbars.
     if min(w, h, t, L, B, E, rho, A_support) <= 0 or 2*t >= min(w,h):
         raise ValueError('Tube dimensions, material values and support area must be positive; 2t < min(w,h).')
+    if not np.isfinite([H_support, c_g0]).all() or not 0 < H_support < c_g0:
+        raise ValueError('Caster tube height must be positive and smaller than the unloaded ground gap.')
     if not 0 < material_use <= 1 or min(n_y,n_stability) < 1:
         raise ValueError('Material-use fraction must lie in (0,1]; safety factors must be at least one.')
     rise = H_up-b_arm-t_pl
@@ -470,6 +472,7 @@ def report_saved_design(detailed_tables=None):
              'Calculation checks: passed (beam formulas, hand calculation, balance and input changes).',
              'Scope: simple beams, vertical loads and four corner supports.',
              'These are design checks, not optimization results.',
+             'Mass uses support-centre beam lengths, not a fabrication cut list or SolidWorks mass properties.',
              'Sprint 2 baseline: 16 October 2026; mounting positions confirmed.',
              'First SolidWorks chassis prototype completed; see the notebook figure.']
 
@@ -550,7 +553,8 @@ def report_saved_design(detailed_tables=None):
                   'A 1% increase in wheelbase changes stress by +2.359% and total sag by +4.635%.',
                   'Battery/equipment changes also bend the middle bars; lifter mass enters at the rail mounts.',
                   'These are local responses with the other inputs held fixed.',
-                  'Next sprint: constrained chassis mass optimization, convergence/KKT checks and optimum verification.',
+                  'Next sprint: compare SLSQP, trust-constr and COBYLA, verify candidate designs and compare before/after constraint activity.',
+                  'Begin coordinated optimization with the powertrain and lifter using consistent shared inputs.',
                   'Hardware masses, material properties and load-sharing assumptions still require physical validation.']
     lines += ['', 'Detailed member table units: M in N m; V, RA, RB in N; deflection in m;',
               'bending, shear and stress bound in Pa; balance errors in N and N m.']
