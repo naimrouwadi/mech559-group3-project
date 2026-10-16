@@ -3,6 +3,7 @@
 The arithmetic is carried over from the verified Sprint 2 notebook.
 The saved design inputs below belong only to this calculation.
 Four corner supports, vertical loads, no welding or wheel-spring analysis.
+Lifter loads act at the raised lower pin/roller positions, centered on the chassis.
 """
 import numpy as np
 import pandas as pd
@@ -92,10 +93,10 @@ def calculate(shared, design, interfaces):
         raise ValueError('Material-use fraction must lie in (0,1]; safety factors must be at least one.')
     rise = H_up-b_arm-t_pl
     if not 0 < rise < L_arm or H_c > H_up:
-        raise ValueError('Invalid lifter height or mounting geometry.')
-    span = np.sqrt(L_arm**2-rise**2)
-    if span > L or ex_max > span/2 or ey_max > B/2:
-        raise ValueError('The lifter mounts and payload offsets must fit the chassis support rectangle.')
+        raise ValueError('Invalid lifter height or raised load-point geometry.')
+    raised_load_span = np.sqrt(L_arm**2-rise**2)
+    if raised_load_span > L or ex_max > raised_load_span/2 or ey_max > B/2:
+        raise ValueError('The raised lifter load points and payload offsets must fit the chassis support rectangle.')
     A = w * h - (w - 2 * t) * (h - 2 * t)
 
     I = (w * h ** 3 - (w - 2 * t) * (h - 2 * t) ** 3) / 12
@@ -112,21 +113,24 @@ def calculate(shared, design, interfaces):
 
     sigma_allow = S_y / n_y
 
-    mount_span = np.sqrt(L_arm ** 2 - (H_up - b_arm - t_pl) ** 2)
-
-    mount_x = [(L - mount_span) / 2, (L + mount_span) / 2]
+    # Center the lower pin/roller span in the raised configuration.
+    # These are equivalent vertical load positions, not confirmed base bolt holes.
+    # The two scissor frames are assumed aligned with the rails at y = +/- B/2.
+    raised_load_x = [(L - raised_load_span) / 2, (L + raised_load_span) / 2]
 
     crossbar_x = [0.0, L / 3, 2 * L / 3, L]
+    equipment_load_per_bar = (m_b + m_o) * g / 2
 
     member_names = ['Left rail', 'Right rail', 'Rear crossbar', 'Middle crossbar 1', 'Middle crossbar 2', 'Front crossbar']
 
     def lifter_loads(ex, ey):
-        if abs(ex) > mount_span / 2 or abs(ey) > B / 2:
+        if abs(ex) > raised_load_span / 2 or abs(ey) > B / 2:
             raise ValueError('The payload CG must be inside the assumed lifter support rectangle.')
         loads = []
-        for i, x in zip([-1, 1], mount_x):
+        for i, x in zip([-1, 1], raised_load_x):
             for j, y in [(-1, -B / 2), (1, B / 2)]:
-                force = m_p * g * (0.5 + i * ex / mount_span) * (0.5 + j * ey / B) + m_l * g / 4
+                # Bilinear vertical load sharing; lifter self-weight is shared equally.
+                force = m_p * g * (0.5 + i * ex / raised_load_span) * (0.5 + j * ey / B) + m_l * g / 4
                 loads.append((x, y, force))
         return loads
 
@@ -137,6 +141,16 @@ def calculate(shared, design, interfaces):
     for case, (ex, ey) in enumerate(positions, start=1):
         forces = [P for x, y, P in lifter_loads(ex, ey)]
         case_loads.append([case, ex * 1000, ey * 1000] + forces)
+
+    load_names = ['Rear left', 'Rear right', 'Front left', 'Front right']
+    load_rows = [[name + ' lifter', x * 1000, y * 1000, P]
+                 for name, (x, y, P) in zip(load_names, lifter_loads(0.0, 0.0))]
+    load_rows += [[f'Middle crossbar {i} equipment', x * 1000, 0.0, equipment_load_per_bar]
+                  for i, x in enumerate(crossbar_x[1:3], start=1)]
+    load_positions = pd.DataFrame(load_rows, columns=['Load', 'x from rear [mm]',
+                                                     'y from centre [mm]', 'Downward force [N]'])
+    lifter_case_loads = pd.DataFrame(case_loads, columns=['Case', 'ex [mm]', 'ey [mm]']
+                                   + [name + ' [N]' for name in load_names])
 
     def stress_columns(table):
         table = table.copy()
@@ -151,7 +165,7 @@ def calculate(shared, design, interfaces):
     def individual_members(ex, ey):
         rows, bar_reactions = ([], [])
         for number, name in enumerate(member_names[2:]):
-            loads = [(B / 2, (m_b + m_o) * g / 2)] if number in [1, 2] else []
+            loads = [(B / 2, equipment_load_per_bar)] if number in [1, 2] else []
             result = simple_beam(B, loads)
             rows.append([name] + list(result))
             bar_reactions.append(result[3:5])
@@ -225,6 +239,14 @@ def calculate(shared, design, interfaces):
 
     centred = all_results[all_results['Case'] == 5].set_index('Member')
 
+    support_rows = []
+    for end, x, reaction in [('Rear', 0.0, 'RA'), ('Front', L, 'RB')]:
+        for side, y in [('Left', -B / 2), ('Right', B / 2)]:
+            support_rows.append([end + ' ' + side.lower(), x * 1000, y * 1000,
+                                 centred.loc[side + ' rail', reaction]])
+    support_positions = pd.DataFrame(support_rows, columns=['Support', 'x from rear [mm]',
+                                                           'y from centre [mm]', 'Upward reaction [N]'])
+
     symmetry_error = np.ptp(centred.loc[member_names[:2], ['RA', 'RB']].to_numpy())
 
     verification = pd.DataFrame([['Member force balance', all_results['Force error'].max(), 1e-07, 'N'], ['Member moment balance', all_results['Moment error'].max(), 1e-07, 'N m'], ['Total supported weight', weight_error, 1e-07, 'N'], ['Left/right moment balance', mx_error, 1e-07, 'N m'], ['Front/back moment balance', my_error, 1e-07, 'N m'], ['Centred reaction symmetry', symmetry_error, 1e-07, 'N']], columns=['Verification', 'Error', 'Tolerance', 'Unit'])
@@ -241,7 +263,9 @@ def calculate(shared, design, interfaces):
         ['Tube area', A, 'm2'], ['Second moment of area', I, 'm4'],
         ['First moment of area', Q, 'm3'], ['Tube weight', q_weight, 'N/m'],
         ['Supported weight', F_total, 'N'], ['Allowable stress', sigma_allow, 'Pa'],
-        ['Lifter mount spacing', mount_span, 'm']], columns=['Quantity','Value','Unit'])
+        ['Raised lifter load-point spacing', raised_load_span, 'm'],
+        ['Raised pin-to-pin vertical rise', rise, 'm'],
+        ['Assumed transverse load-point spacing', B, 'm']], columns=['Quantity','Value','Unit'])
     metrics = {'frame_mass_kg':float(m_f), 'vehicle_mass_kg':float(m_total),
                'max_stress_MPa':float(stress_max/1e6), 'combined_sag_mm':float(delta_max*1000),
                'min_corner_reaction_N':float(support_min), 'max_corner_reaction_N':float(support_max),
@@ -252,7 +276,12 @@ def calculate(shared, design, interfaces):
                'max_deflection_m':float(delta_max)}
     return {'outputs':outputs,'metrics':metrics,
             'tables':{'requirements':checks,'members':all_results,'cases':cases.reset_index(),
-                      'member_summary':member_summary.reset_index(),'equilibrium':verification,'properties':properties},
+                      'member_summary':member_summary.reset_index(),'equilibrium':verification,'properties':properties,
+                      'load_positions':load_positions,'lifter_case_loads':lifter_case_loads,
+                      'support_positions':support_positions},
+            'load_geometry':{'raised_rise_m':float(rise),'raised_span_m':float(raised_load_span),
+                             'rear_x_m':float(raised_load_x[0]),'front_x_m':float(raised_load_x[1]),
+                             'transverse_span_m':float(B)},
             'section':{'A':A,'I':I,'Q':Q,'q':q_weight,'sigma_allow':sigma_allow},
             'residuals':np.array([m_f,stress_max-sigma_allow,delta_max-delta_limit,
                 delta_max+clearance_min-c_g0,
@@ -437,6 +466,28 @@ def report_saved_design():
         lines.extend(['', title, '-' * len(title), frame.to_string(index=index, float_format=lambda v: f'{v:.10g}')])
 
     tables = result['tables']
+    geometry = result['load_geometry']
+    lifter = BASELINE_INPUTS['assumed_partner_values']['lifter']
+    lines += ['', 'Raised lifting configuration', '----------------------------',
+              'Coordinates: x from the rear support line; y from the chassis centreline.',
+              'The raised lower pin/roller footprint is centered lengthwise on the chassis.',
+              f"Pin-to-pin rise = ({lifter['raised_height_m']*1000:.3f} - "
+              f"{lifter['arm_depth_m']*1000:.3f} - {lifter['plate_thickness_m']*1000:.3f}) "
+              f"= {geometry['raised_rise_m']*1000:.3f} mm.",
+              f"Lower span = sqrt({lifter['arm_length_m']*1000:.3f}^2 - "
+              f"{geometry['raised_rise_m']*1000:.3f}^2) = {geometry['raised_span_m']*1000:.6f} mm.",
+              f"x = (L +/- span)/2: {geometry['rear_x_m']*1000:.6f}, "
+              f"{geometry['front_x_m']*1000:.6f} mm; y = +/- {geometry['transverse_span_m']*500:.3f} mm.",
+              'Rail alignment in y is an assumption; these positions are not a confirmed base bolt pattern.',
+              'Centered payload: each lifter load = (payload mass + lifter mass)*g/4.',
+              'Battery and equipment weight is split equally between the two middle crossbar centers.',
+              'Tube self-weight and bracket weight are added separately by the member calculations.']
+    table('Centered payload: applied point loads', tables['load_positions'])
+    table('Centered payload: four corner supports', tables['support_positions'])
+    lines += ['', 'The following nine cases retain the raised geometry and vary only the payload CG.',
+              'Bilinear load sharing preserves vertical force and both horizontal-axis moments;',
+              'lifter self-weight remains equally shared. Horizontal scissor forces and local base transfer are excluded.']
+    table('Lifter vertical loads for all nine payload positions', tables['lifter_case_loads'])
     requirements = tables['requirements'].copy()
     requirements.insert(0, 'g', [f'g{i}' for i in range(1, len(requirements) + 1)])
     table('Chassis requirements', requirements)
@@ -451,7 +502,7 @@ def report_saved_design():
     table('Beam formula checks', checks['beam_benchmarks'])
     table('Response to added assumed mass', checks['interface_response'])
     table('Force and moment balance', tables['equilibrium'])
-    table('Tube and mounting properties', tables['properties'])
+    table('Tube and raised-load geometry properties', tables['properties'])
     table('Nine payload positions', tables['cases'])
     table('Worst values for each member', tables['member_summary'])
     lines += ['', 'Detailed member table units: M in N m; V, RA, RB in N; deflection in m;',

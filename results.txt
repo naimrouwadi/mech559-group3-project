@@ -1,6 +1,6 @@
 MECH559 GROUP 3 - CHASSIS RESULTS
 
-Generated: 2026-10-15T23:50:46.718932+00:00
+Generated: 2026-10-16T01:38:11.148576+00:00
 
 Standalone chassis calculation using the saved input assumptions.
 Powertrain and lifter masses and dimensions are fixed assumptions.
@@ -16,6 +16,53 @@ Chassis requirements:     12/12 pass
 Calculation checks: passed (beam formulas, hand calculation, balance and input changes).
 Scope: simple beams, vertical loads and four corner supports.
 These are design checks, not optimization results.
+
+Raised lifting configuration
+----------------------------
+Coordinates: x from the rear support line; y from the chassis centreline.
+The raised lower pin/roller footprint is centered lengthwise on the chassis.
+Pin-to-pin rise = (210.000 - 50.000 - 20.000) = 140.000 mm.
+Lower span = sqrt(750.000^2 - 140.000^2) = 736.817481 mm.
+x = (L +/- span)/2: 156.591260, 893.408740 mm; y = +/- 350.000 mm.
+Rail alignment in y is an assumption; these positions are not a confirmed base bolt pattern.
+Centered payload: each lifter load = (payload mass + lifter mass)*g/4.
+Battery and equipment weight is split equally between the two middle crossbar centers.
+Tube self-weight and bracket weight are added separately by the member calculations.
+
+Centered payload: applied point loads
+-------------------------------------
+                       Load  x from rear [mm]  y from centre [mm]  Downward force [N]
+           Rear left lifter       156.5912596                -350         1344.459574
+          Rear right lifter       156.5912596                 350         1344.459574
+          Front left lifter       893.4087404                -350         1344.459574
+         Front right lifter       893.4087404                 350         1344.459574
+Middle crossbar 1 equipment               350                   0         306.2997321
+Middle crossbar 2 equipment               700                   0         306.2997321
+
+Centered payload: four corner supports
+--------------------------------------
+    Support  x from rear [mm]  y from centre [mm]  Upward reaction [N]
+  Rear left                 0                -350          1549.320265
+ Rear right                 0                 350          1549.320265
+ Front left              1050                -350          1549.320265
+Front right              1050                 350          1549.320265
+
+The following nine cases retain the raised geometry and vary only the payload CG.
+Bilinear load sharing preserves vertical force and both horizontal-axis moments;
+lifter self-weight remains equally shared. Horizontal scissor forces and local base transfer are excluded.
+
+Lifter vertical loads for all nine payload positions
+----------------------------------------------------
+ Case  ex [mm]  ey [mm]  Rear left [N]  Rear right [N]  Front left [N]  Front right [N]
+    1     -100      -80    2033.675791     1320.944176     1215.814786      807.4035442
+    2     -100        0    1677.309983     1677.309983     1011.609165      1011.609165
+    3     -100       80    1320.944176     2033.675791     807.4035442      1215.814786
+    4        0      -80    1624.745288      1064.17386     1624.745288       1064.17386
+    5        0        0    1344.459574     1344.459574     1344.459574      1344.459574
+    6        0       80     1064.17386     1624.745288      1064.17386      1624.745288
+    7      100      -80    1215.814786     807.4035442     2033.675791      1320.944176
+    8      100        0    1011.609165     1011.609165     1677.309983      1677.309983
+    9      100       80    807.4035442     1215.814786     1320.944176      2033.675791
 
 Chassis requirements
 --------------------
@@ -90,16 +137,18 @@ Left/right moment balance 1.705302566e-13      1e-07  N m   Pass
 Front/back moment balance 1.364242053e-12      1e-07  N m   Pass
 Centred reaction symmetry 4.547473509e-13      1e-07    N   Pass
 
-Tube and mounting properties
-----------------------------
-             Quantity           Value Unit
-            Tube area        0.001136   m2
-Second moment of area 1.441258667e-06   m4
- First moment of area      1.8064e-05   m3
-          Tube weight      30.2006736  N/m
-     Supported weight     6197.281062    N
-     Allowable stress     66666666.67   Pa
- Lifter mount spacing    0.7368174808    m
+Tube and raised-load geometry properties
+----------------------------------------
+                             Quantity           Value Unit
+                            Tube area        0.001136   m2
+                Second moment of area 1.441258667e-06   m4
+                 First moment of area      1.8064e-05   m3
+                          Tube weight      30.2006736  N/m
+                     Supported weight     6197.281062    N
+                     Allowable stress     66666666.67   Pa
+     Raised lifter load-point spacing    0.7368174808    m
+      Raised pin-to-pin vertical rise            0.14    m
+Assumed transverse load-point spacing             0.7    m
 
 Nine payload positions
 ----------------------
