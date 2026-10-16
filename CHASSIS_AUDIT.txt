@@ -4,7 +4,7 @@ CHASSIS SPRINT 2 CODE AND NUMERICAL AUDIT
 Scope
 Current chassis Python, both notebooks, the original notebook's Python export,
 the live Overleaf chassis Sprint 2 tables and hand-calculation appendix, and the
-separate SolidWorks dimension/cut-list guide. Partner code was not modified.
+separate SolidWorks dimension guide. Partner code was not modified.
 Overleaf: https://www.overleaf.com/project/6ab1c595e11de71f866988d0
 
 Result
@@ -53,15 +53,10 @@ Execution and independent checks
   original and repository implementations (including infeasible requirements).
 - Six regression-test methods passed across the repository and original folder.
 
-Dimension and mass distinction still requiring CAD reconciliation
+Analytical mass basis
 The model uses 2(1.050)+4(0.700) = 4.900 m of analytical centreline tube length.
-The suggested continuous-rail butt-joint cut list uses 2(1.100)+4(0.650) = 4.800 m.
-With the same section, density and 6 kg allowance, that cut layout gives
-20.777088 kg, which is 0.307856 kg below the analytical estimate.
-This is a documented joint/cut-length approximation, not a verified SolidWorks
-mass-property result. The actual prototype's cut geometry, assigned material,
-included mounting parts and mass properties must be checked in SolidWorks before
-claiming an exact manufactured mass. Analytical support spans are not cut lengths.
+With the stated section, density and 6 kg mounting allowance, the analytical
+frame mass is 21.084944 kg.
 
 Limits
 The audit verifies calculations and cross-file consistency. It does not measure

@@ -472,7 +472,7 @@ def report_saved_design(detailed_tables=None):
              'Calculation checks: passed (beam formulas, hand calculation, balance and input changes).',
              'Scope: simple beams, vertical loads and four corner supports.',
              'These are design checks, not optimization results.',
-             'Mass uses support-centre beam lengths, not a fabrication cut list or SolidWorks mass properties.',
+             'Mass uses analytical support-centre beam lengths.',
              'Sprint 2 baseline: 16 October 2026; mounting positions confirmed.',
              'First SolidWorks chassis prototype completed; see the notebook figure.']
 

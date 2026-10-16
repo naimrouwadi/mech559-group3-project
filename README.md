@@ -37,7 +37,7 @@ The chassis files use the baseline reported in the [Overleaf proposal](https://w
 
 The confirmed lifter mounts are at x = 156.5913 and 893.4087 mm from the rear support, y = ±350 mm from the centreline. Wheelbase and track (1050 × 700 mm) are analytical support-centre spans. All six members use a 50 × 100 × 4 mm hollow section with 100 mm vertical for bending. The four caster supports use the same area and an assumed 20 mm axial height; their mass is included in the mounting allowance and their shortening is included in displacement.
 
-The analytical mass uses 4.900 m of support-centre tube length. The separate continuous-rail butt-joint cut list uses two 1100 mm rails and four 650 mm crossbars (4.800 m), giving 20.777088 kg with the same section and 6 kg allowance. The 0.307856 kg difference is due to joint/cut geometry. The reported 21.084944 kg remains the analytical model estimate; neither value is a verified SolidWorks mass-property result.
+The analytical mass uses 4.900 m of support-centre tube length. The reported 21.084944 kg is the analytical model estimate.
 
 The shared inputs are payload 500 kg, structural lifter 48.19962249 kg, battery 21.875 kg, other equipment 40.57142857 kg and unsprung parts 14 kg. The 14 kg enters total vehicle mass and CG but does not load the rails above the caster tubes. Each physical mass is counted once.
 
