@@ -68,13 +68,6 @@
       "maxiter": 1000,
       "initial_tr_radius": 0.2,
       "verbose": 0
-    },
-    "COBYLA": {
-      "rhobeg": 0.15,
-      "tol": 1e-08,
-      "catol": 1e-08,
-      "maxiter": 4000,
-      "disp": false
     }
   },
   "starting_designs": [
@@ -161,7 +154,7 @@
   "timing_note": "Method batches ran concurrently. Use model-evaluation counts for the work comparison; elapsed seconds are not controlled speed benchmarks.",
   "bound_handling": "All methods enforce the same bounds at acceptance. trust-constr uses standard keep_feasible=False; interim iterates can violate bounds.",
   "pilot_note": "An earlier keep_feasible=True setup stalled on S3, exactly on the wheelbase bound. Its results are archived in pilot_keep_feasible and excluded from the final uniformly configured six-run comparison.",
-  "comparison_source_sha256": "cd1f22537e4e64d64ddf474c180a68ffbf34b5d0b331544465e360e9ccef3ec4",
+  "comparison_source_sha256": "02175969d1d242cd7bf41ef3cb6de9b9abae2a6fa06fe569b2db23bd9021baa3",
   "independent_verification": {
     "SLSQP": {
       "operating_cases": 90,
@@ -184,17 +177,12 @@
       "maximum_corner_reaction_difference_N": 9.094947017729282e-13,
       "method": "Independent load superposition, closed-form corner reactions, cantilever/Green-function displacement and separately evaluated stresses.",
       "scope": "Checks the specified idealized force paths, not actual wheel contact, traction, joints or fatigue."
-    },
-    "COBYLA": {
-      "operating_cases": 90,
-      "independently_rebuilt_member_cases": 540,
-      "independent_corner_checks": 360,
-      "all_checks_passed": true,
-      "maximum_frame_stress_difference_MPa": 1.341104507446289e-13,
-      "maximum_vertical_sag_difference_mm": 3.686287386450715e-15,
-      "maximum_corner_reaction_difference_N": 1.3642420526593924e-12,
-      "method": "Independent load superposition, closed-form corner reactions, cantilever/Green-function displacement and separately evaluated stresses.",
-      "scope": "Checks the specified idealized force paths, not actual wheel contact, traction, joints or fatigue."
     }
-  }
+  },
+  "methods": [
+    "SLSQP",
+    "trust-constr"
+  ],
+  "comparison_runs": 12,
+  "retained_runs_note": "The original six accepted SLSQP and six accepted trust-constr runs are retained unchanged. Their model, bounds and solver settings are unchanged."
 }

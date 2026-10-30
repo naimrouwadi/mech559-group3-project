@@ -11,9 +11,8 @@ Only standard third-party Python packages are required; no project-code imports.
     python chassis_optimization.py --sensitivity --plan data/sample_plan.csv
 
 SLSQP uses gradient-based quadratic subproblems and a line search. trust-constr
-uses a trust region with an inequality barrier and approximate curvature. COBYLA
-builds local linear approximations from function values, without derivatives.
---compare-optimizers runs all three on the same six starts and original problem;
+uses a trust region with an inequality barrier and approximate curvature.
+--compare-optimizers runs both on the same six starts and original problem;
 it saves every returned result, including failures, without polishing.
 
 The default runs six fresh optimizations. The optional full sensitivity study
@@ -691,13 +690,11 @@ def run_parameter_study(plan_path, output_dir, limit=None, verbose=True):
     return pd.DataFrame(collected)
 
 
-# === THREE-OPTIMIZER COMPARISON: SAME PHYSICAL MODEL ===
+# === TWO-OPTIMIZER COMPARISON: SAME PHYSICAL MODEL ===
 COMPARISON_OPTIONS = {
     'SLSQP': dict(SOLVER_OPTIONS),
     'trust-constr': {'gtol': 1e-8, 'xtol': 1e-9, 'barrier_tol': 1e-9,
                      'maxiter': 1000, 'initial_tr_radius': .2, 'verbose': 0},
-    'COBYLA': {'rhobeg': .15, 'tol': 1e-8, 'catol': 1e-8,
-               'maxiter': 4000, 'disp': False},
 }
 
 
@@ -707,13 +704,13 @@ def optimizer_comparison_run(method, run, start_mm, verbose=True):
     All methods use the same five scaled variables, mass scale, thirteen
     normalized inequalities and ten bound sides. SLSQP retains its original
     options. trust-constr uses bounded forward differences of size 1e-6 and
-    BFGS curvature updates; COBYLA uses no derivatives. Options are deliberately
+    BFGS curvature updates. Options are deliberately
     method-specific: their stopping criteria and iteration counters differ.
     """
     import time, warnings
     from scipy.optimize import minimize, Bounds, NonlinearConstraint, BFGS
     if method not in COMPARISON_OPTIONS:
-        raise ValueError('Choose SLSQP, trust-constr or COBYLA.')
+        raise ValueError('Choose SLSQP or trust-constr.')
     lower, upper = LOWER_MM.copy(), UPPER_MM.copy()
     x0=np.asarray(start_mm,dtype=float)
     if x0.shape!=(5,) or not np.isfinite(x0).all() or np.any(x0<lower) or np.any(x0>upper):
@@ -806,7 +803,7 @@ def optimizer_comparison_summary(runs):
 def plot_optimizer_comparison(history, runs):
     """Compare S1 trajectories using actual full-model calls, not unlike iterations."""
     fig,axes=plt.subplots(1,2,figsize=(9,3.4),layout='constrained')
-    colors={'SLSQP':'#245B87','trust-constr':'#16877D','COBYLA':'#D58224'}
+    colors={'SLSQP':'#245B87','trust-constr':'#16877D'}
     for method,color in colors.items():
         h=history.loc[history.method.eq(method)&history.run.eq('S1')]
         if h.empty:continue
@@ -1238,7 +1235,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check-only', action='store_true', help='Evaluate and independently verify the saved reference; no design solve.')
     mode.add_argument('--sensitivity', action='store_true', help='Reoptimize the complete stored 217-scenario plan.')
-    mode.add_argument('--compare-optimizers', action='store_true', help='Compare SLSQP, trust-constr and COBYLA on the same starts and constraints.')
+    mode.add_argument('--compare-optimizers', action='store_true', help='Compare SLSQP and trust-constr on the same starts and constraints.')
     parser.add_argument('--plan', type=Path, default=here / 'data/sample_plan.csv', help='Sampling CSV for --sensitivity.')
     args = parser.parse_args()
     if args.compare_optimizers:

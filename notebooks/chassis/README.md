@@ -6,11 +6,11 @@ the same 13 engineering constraints, five dimension bounds and 90 load cases.
 The 2 mm sag limit applies to the 81 normal-operation cases; nine separate
 vertical bump cases use a 1.5 load multiplier.
 
-SLSQP, trust-constr and COBYLA are implemented together in the Python script
-and optimization notebook. All 18 runs (six starts per method) passed. The
-best masses were 10.192640144, 10.192644508 and 10.192640144 kg, respectively;
-all methods gave about 429.64 mm track. Median model evaluations were 63,
-153 and 162.5. These are repeatable local results, not a global-optimality proof.
+SLSQP and trust-constr are implemented together in the Python script
+and optimization notebook. All 12 runs (six starts per method) passed. The
+best masses were 10.192640144 and 10.192644508 kg, respectively;
+all methods gave about 429.64 mm track. Median model evaluations were 63 and
+153. These are repeatable local results, not a global-optimality proof.
 
 The three named files below are the current organized deliverables. Older
 `chassis.py`, `verify_details.py` and `chassis.ipynb` files belong to the earlier
@@ -33,8 +33,8 @@ jupyter lab
 
 Run the install command from the repository root before changing directory.
 The optimization notebook runs the reference SLSQP solve and reads the saved
-18-run comparison in `results/optimizer_comparison`. Set
-`RUN_NEW_OPTIMIZER_COMPARISON=True` to rerun all three methods from six starts.
+12-run comparison in `results/optimizer_comparison`. Set
+`RUN_NEW_OPTIMIZER_COMPARISON=True` to rerun both methods from six starts.
 The `data` folder contains the existing 217-scenario sensitivity study and its
 sampling plan. `RUN_FULL_PARAMETER_STUDY=True` reruns that separate study.
 
