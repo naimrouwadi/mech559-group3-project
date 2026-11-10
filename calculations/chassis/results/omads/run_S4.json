@@ -1,0 +1,15 @@
+{
+  "run": "S4",
+  "best feasible mass [kg]": 10.497348630561309,
+  "w": 34.155216217041016,
+  "h": 72.3933219909668,
+  "t": 2.0,
+  "L": 900.0000953674316,
+  "B": 533.8278770446777,
+  "worst c at best": -0.0,
+  "returned xmin feasible": true,
+  "returned mass [kg]": 10.497348630561309,
+  "active": "g1, g13, t lower, L lower",
+  "blackbox calls": 1001,
+  "time [s]": 188.9
+}

@@ -1,58 +1,95 @@
 # MECH559 Group3 Project
 
-A shared place to upload the robot's Python files and notebooks.
+Multidisciplinary design optimization of a pallet-lifting autonomous mobile robot.
+A shared place for subsystem Python files and notebooks.
 
-## Upload locations
-
-| Subsystem | Python files (.py) | Notebooks (.ipynb) | Status |
-|---|---|---|---|
-| Chassis | [calculations/chassis](calculations/chassis) | [notebooks/chassis](notebooks/chassis) | Files included |
-| Powertrain | [calculations/powertrain](calculations/powertrain) | [notebooks/powertrain](notebooks/powertrain) | Empty, ready for uploads |
-| Lifter | [calculations/lifter](calculations/lifter) | [notebooks/lifter](notebooks/lifter) | Empty, ready for uploads |
-
-## How to upload
-
-1. Open the correct folder from the table.
-2. Select **Add file -> Upload files**.
-3. Choose your Python file or notebook.
-4. Add a short description and select **Commit changes**.
+| Subsystem | Python files | Notebook |
+|---|---|---|
+| Chassis | [calculations/chassis](calculations/chassis) | [chassis.ipynb](notebooks/chassis/chassis.ipynb) |
+| Powertrain | [calculations/powertrain](calculations/powertrain) | [notebooks/powertrain](notebooks/powertrain) |
+| Lifter | [calculations/lifter](calculations/lifter) | [notebooks/lifter](notebooks/lifter) |
 
 Each subsystem's files are independent. There is no shared runner or automatic recalculation.
 
-The saved chassis results are in [results.txt](results.txt). The chassis Python file and notebook each contain their own saved inputs and calculations. Their Python packages are listed in [requirements.txt](requirements.txt).
+## Chassis structural frame (Naim El Rouwadi)
 
-## Chassis Sprint 2 — 16 October 2026
+Minimize the mass of a rectangular 6061 aluminium tube frame (two rails, four
+crossbars, one common hollow section) for a 500 kg payload.
 
-The chassis files use the baseline reported in the [Overleaf proposal](https://www.overleaf.com/project/6ab1c595e11de71f866988d0). Shared partner masses and dimensions are saved inputs to the chassis calculation.
+- **Variables:** tube width `w`, tube height `h`, wall thickness `t`, wheelbase `L`, track `B`.
+- **Constraints:** thirteen inequalities in negative null form: frame strength, sag,
+  ground clearance, braking and turning stability, pallet entry, cost, payload position,
+  hollow-tube geometry, caster strength/buckling and caster contact.
+- **Load cases:** 90 per design: static, braking, turning, combined braking and turning,
+  and a 1.5x vertical bump, each at nine payload positions.
 
-| Result | Baseline |
+### Final design
+
+| Quantity | Value |
 |---|---:|
-| Chassis mass, including the 6 kg mounting allowance | 21.084944 kg |
-| Total loaded vehicle mass | 645.730995 kg |
-| Maximum frame stress bound, governing in the rails | 12.988415 MPa |
-| Total displacement upper estimate | 0.438482 mm |
-| Maximum caster-tube compression | 1.863174 MPa |
-| Maximum caster-tube shortening | 0.00054005 mm |
-| Chassis requirements | 12/12 pass |
+| Tube width x height x wall | 34.473 x 72.035 x 2.000 mm |
+| Wheelbase x track | 900.0 x 533.8 mm |
+| Chassis mass | 10.497 kg |
+| Peak frame stress (allowable 66.667 MPa) | 66.667 MPa |
+| Normal-operation sag (limit 2 mm) | 1.416 mm |
+| Minimum caster force (required 150 N) | 150.0 N |
+| Active set | frame strength, caster contact, minimum wall, minimum wheelbase |
+| Lightest stock section (assumed metric list) | 30 x 80 x 2 mm, 10.611 kg |
 
-The confirmed lifter mounts are at x = 156.5913 and 893.4087 mm from the rear support, y = ±350 mm from the centreline. Wheelbase and track (1050 × 700 mm) are analytical support-centre spans. All six members use a 50 × 100 × 4 mm hollow section with 100 mm vertical for bending. The four caster supports use the same area and an assumed 20 mm axial height; their mass is included in the mounting allowance and their shortening is included in displacement.
+### Files
 
-The analytical mass uses 4.900 m of support-centre tube length. The reported 21.084944 kg is the analytical model estimate.
+| File | Purpose |
+|---|---|
+| [chassis.ipynb](notebooks/chassis/chassis.ipynb) | Executed notebook: model, optimization, verification and all studies |
+| [chassis.py](calculations/chassis/chassis.py) | Analytical model, constraints, scaled SLSQP solver, independent verification |
+| [run_checks.py](calculations/chassis/run_checks.py) | Evaluate the final design, re-solve from six starts, verify 540 member and 360 support checks |
+| [optimization_analysis.py](calculations/chassis/optimization_analysis.py) | SLSQP vs trust-constr, monotonicity, reduced problem, Lagrange multipliers, sensitivity sweeps, stock sections |
+| [run_omads.py](calculations/chassis/run_omads.py) | OMADS (mads) on the same problem, following the course notebook `L10/L10_OMADS_tutorials.ipynb` |
+| [results](calculations/chassis/results) | Saved outputs of the scripts above |
+| [test_chassis.py](tests/test_chassis.py) | Unit tests of the final model and solver |
 
-The shared inputs are payload 500 kg, structural lifter 48.19962249 kg, battery 21.875 kg, other equipment 40.57142857 kg and unsprung parts 14 kg. The 14 kg enters total vehicle mass and CG but does not load the rails above the caster tubes. Each physical mass is counted once.
+### Run
 
-Run from the repository root:
+Install [requirements.txt](requirements.txt), then from the repository root:
 
 ```text
-python calculations/chassis/chassis.py
-python calculations/chassis/verify_details.py
-python -m unittest discover -s tests
+python calculations/chassis/run_checks.py
+python -m unittest discover -s tests -v
 ```
 
-The notebook is self-contained and can be run from top to bottom. Verification follows the paper: (1) both middle crossbars, (2) right and left rails, (3) front/rear crossbars and caster tubes, and (4) the overall conclusion. Independent formulas check all 54 beam cases and 36 corner reactions. Tables show the numerical response to 1% dimension increases and to adding 1 kg to each shared mass. The local signs are checked at four perturbation sizes. Generated CSV evidence is saved under `results/chassis_verification`.
+The longer studies are run from `calculations/chassis`:
 
-The [first SolidWorks chassis prototype](notebooks/chassis/figures/chassis_first_prototype_annotated.png) is included in the notebook. Mount confirmation, member verification, caster compression checks, numerical sensitivities and this first CAD prototype are complete. Constrained mass optimization and verification of the resulting design are next-sprint work.
+```text
+python optimization_analysis.py solvers
+python optimization_analysis.py kkt
+python optimization_analysis.py sweeps
+python optimization_analysis.py discrete
+python run_omads.py S1 S2 S3 S4 S5 S6
+python run_omads.py --collect
+```
 
-At the baseline, all twelve constraints and all five variable bounds are inactive. The tentative Sprint 3 methods are SLSQP, trust-constr and COBYLA. They will be compared from several starting designs, with before/after comparisons of mass, dimensions, stresses, displacement, margins and active constraints. Coordinated optimization with the powertrain and lifter is also planned. No chassis optimization result is claimed yet.
+### Results in brief
 
-The baseline uses simply supported members, static vertical loads and four level corner supports. Braking/turning are checked for tipping. Material strength, hardware mass allowances, caster assembly height and load sharing remain stated design assumptions; the checks verify calculations rather than physical hardware. Joint moment transfer, torsion, local wall effects, shear deformation, impact and fatigue are outside this model.
+- **Solvers:** SLSQP and trust-constr reach the same design from all six starts
+  (12 of 12 runs accepted); SLSQP needs a median of 60 model evaluations.
+- **OMADS:** with 1000 blackbox evaluations, five of six starts end within 1% of the
+  SLSQP optimum. The run from the proposal dimensions does not converge within the
+  budget, nor with 3000 evaluations.
+- **Monotonicity:** with the wall and wheelbase on their lower bounds and two active
+  constraints, the problem reduces to one free variable (tube width), whose minimum
+  coincides with the five-variable optimum.
+- **Lagrange multipliers:** 1 mm more minimum wall costs about 1.16 kg, 100 N more caster
+  reserve about 0.26 kg, 10 mm more wheelbase about 0.06 kg; 1 MPa more allowable stress
+  saves about 0.03 kg. Re-optimization confirms these to within a few percent for small changes.
+
+### Assumptions and limits
+
+The model is a simplified linear-elastic beam model with stated load paths. The four
+casters carry all vertical load; the drive wheels pass braking and turning forces into
+the frame and their traction is not checked. A friction-consistent drive-wheel preload
+(about 954 N per wheel at an assumed friction coefficient of 0.6) has no feasible design
+inside the bounds and is left to the system-level study. The 150 N caster contact
+reserve, the 100 MPa effective yield strength, the 2 mm sag limit and the stock tube
+list are stated project assumptions. Battery, equipment and lifter values are fixed
+inputs. Agreement between starting designs and solvers supports a local optimum, not a
+proven global one.

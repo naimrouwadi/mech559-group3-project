@@ -1,2 +1,12 @@
-numpy==2.3.5
-pandas==3.0.1
+# Chassis model, scripts, tests and notebook.
+# Tested with numpy 1.26.4, scipy 1.13.1, pandas 2.2.2, matplotlib 3.9.2 (Python 3.12).
+numpy
+scipy
+pandas
+matplotlib
+jupyter
+
+# Only for calculations/chassis/run_omads.py.
+# Tested with OMADS 2610, samplerslib 2610.0, numpy 2.5.4, scipy 1.18.1 (Python 3.12).
+OMADS==2610
+samplerslib==2610.0
