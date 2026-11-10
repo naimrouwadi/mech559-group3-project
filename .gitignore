@@ -6,5 +6,5 @@ __pycache__/
 results/
 .DS_Store
 Thumbs.db
-# Saved chassis study outputs are kept so the notebook can display them.
-!calculations/chassis/results/
+# Saved chassis study tables are kept so the notebook can display them.
+!notebooks/chassis/results/
