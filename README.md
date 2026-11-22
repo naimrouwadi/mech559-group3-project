@@ -13,48 +13,22 @@ Each subsystem's files are independent. There is no shared runner or automatic r
 
 ## Chassis structural frame (Naim El Rouwadi)
 
-Everything is in one self-contained notebook, [chassis.ipynb](notebooks/chassis/chassis.ipynb):
-the analytical model, the optimizer, the independent verification and all studies, with
-their outputs. The saved study tables it displays are in
-[notebooks/chassis/results](notebooks/chassis/results).
+The chassis is sized for a 500 kg payload. Five dimensions are optimized using fixed lifter and powertrain inputs. Each of the 90 operating cases is evaluated with drive-wheel preload applied and with zero drive-wheel force. Thirteen requirements are checked against the governing responses from both states.
 
-**Problem.** Minimize the mass of a rectangular 6061 aluminium tube frame for a 500 kg
-payload, with five variables (tube width `w`, height `h`, wall `t`, wheelbase `L`, track `B`),
-thirteen inequality constraints and 90 load cases per design (static, braking, turning,
-combined braking and turning, and a 1.5x vertical bump, each at nine payload positions).
-
-| Final design | Value |
+| Chassis result | Value |
 |---|---:|
-| Tube width x height x wall | 34.473 x 72.035 x 2.000 mm |
-| Wheelbase x track | 900.0 x 533.8 mm |
-| Chassis mass | 10.497 kg |
-| Peak frame stress (allowable 66.667 MPa) | 66.667 MPa |
-| Normal-operation sag (limit 2 mm) | 1.416 mm |
-| Minimum caster force (required 150 N) | 150.0 N |
-| Active set | frame strength, caster contact, minimum wall, minimum wheelbase |
-| Lightest stock section (assumed metric list) | 30 x 80 x 2 mm, 10.611 kg |
+| Tube width x height x wall | 32.360 x 64.425 x 2.000 mm |
+| Wheelbase x caster track | 900.0 x 736.745 mm |
+| Feasible frame mass | 10.917622 kg |
+| Frame mass reduction from the 21.085 kg reference | 48.2% |
+| Preload per drive wheel at floor friction coefficient 0.8 | 595.84 N |
+| Peak frame stress with zero wheel force | 66.667 MPa |
+| Maximum service sag (2 mm limit) | 1.831 mm |
+| Minimum caster contact force with preload applied | 150.0 N |
+| Lightest feasible catalogue tube, for fabrication | 25.4 x 63.5 x 3.175 mm; 12.819 kg frame |
 
-**What the notebook contains.**
+Frame stress, caster contact and the lower bounds on wall thickness and wheelbase govern the nominal design. The same feasible mass was recovered from six SLSQP starts. A feasible OMADS trial from S4 matched it to six decimal places. The slightly lighter point returned by that run exceeded the feasibility tolerance.
 
-1. The model, listed in full.
-2. Evaluation of the final design against all thirteen requirements.
-3. SLSQP optimization from six starting designs.
-4. Active constraints and an independent verification of 540 member and 360 support results.
-5. Solver comparison: SLSQP, trust-constr and OMADS (set up as in the course notebook `L10/L10_OMADS_tutorials.ipynb`).
-6. Monotonicity analysis.
-7. Reduction of the problem to one free variable.
-8. Lagrange multipliers, checked against re-optimization.
-9. Sensitivity to the caster contact reserve and to a drive-wheel preload.
-10. Stock tube sections.
-11. Final design and limits.
+The analytical model, solver settings, two-state verification, dimension sensitivities and catalogue comparison are in the [chassis notebook](notebooks/chassis/chassis.ipynb). The [saved results](notebooks/chassis/results) include the six-start solver tables, local sensitivity and optimality studies, and 217 operating and design scenarios.
 
-**Run.** Install [requirements.txt](requirements.txt), open the notebook and run all cells
-(about two minutes). Sections 5 and 7 to 10 show saved results; set `RECOMPUTE = True` in the
-first code cell to run those studies again (about an hour; needs OMADS).
-
-**Assumptions and limits.** The model is a simplified linear-elastic beam model with stated
-load paths. The four casters carry all vertical load; drive-wheel traction is not checked.
-The 150 N caster contact reserve, the 100 MPa effective yield strength, the 2 mm sag limit
-and the stock tube list are stated project assumptions. Battery, equipment and lifter values
-are fixed inputs. Agreement between starting designs and solvers supports a local optimum,
-not a proven global one.
+Install [requirements.txt](requirements.txt), open the notebook and run all cells. The saved-results mode recalculates the nominal design and independently checks 1,080 member results and 720 caster reactions. Set `RECOMPUTE = True` to rerun the solver comparison and parameter and stock-section studies.
