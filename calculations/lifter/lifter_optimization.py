@@ -13,7 +13,7 @@ Only standard third-party Python packages are required; no project-code imports.
     python lifter_optimization.py --compare-optimizers  # SLSQP vs trust-constr, six starts each
     python lifter_optimization.py --gamma-sweep         # mass-power trade-off
     python lifter_optimization.py --stock               # round the optimum to stock sizes
-    python lifter_optimization.py --interface           # re-solve with Naim's Sprint 3 chassis geometry
+    python lifter_optimization.py --interface           # check and re-solve on Naim's Sprint 3, final and stock chassis
     python lifter_optimization.py --sensitivity         # 217 reoptimized LHS scenarios (slow)
     python lifter_optimization.py --all                 # everything above
 
@@ -1221,9 +1221,16 @@ def main():
         build_evidence(xs)
         comparison_table(xs, x, labels=('Continuous optimum', 'Stock design')).to_csv(out / 'stock_vs_continuous.csv', index=False)
     if a.interface or a.all:
-        xi, ri, _ = solve_optimization([('ref', x), ('S1', BASELINE_X)], inputs=NAIM_SPRINT3_INPUTS(), require_all=False)
-        comparison_table(xi, x, NAIM_SPRINT3_INPUTS(), labels=('Sprint 3 optimum on new chassis', 'Re-optimized for new chassis')).to_csv(out / 'interface_naim_sprint3.csv', index=False)
-        print('Interface scenario optimum:', dict(zip(VARIABLES, np.round(xi, 4))))
+        for tag, (label, make_inputs) in CHASSIS_INTERFACES.items():
+            cfg = make_inputs()
+            g = np.asarray(evaluate(x, cfg, detail=False)['residuals'])
+            worst = CONSTRAINT_NAMES[int(np.argmax(g))]
+            print(f'\n{label}: reference optimum max residual {g.max():+.4f} ({worst}); '
+                  f'{"feasible" if g.max() <= FEASIBILITY_TOL else "INFEASIBLE"}')
+            xi, ri, _ = solve_optimization([('ref', x), ('S1', BASELINE_X)], inputs=cfg, require_all=False, verbose=False)
+            comparison_table(xi, x, cfg, labels=('Reference optimum on this chassis', 'Re-optimized for this chassis')).to_csv(
+                out / f'interface_{tag}.csv', index=False)
+            print('Re-optimized:', dict(zip(VARIABLES, np.round(xi, 4))))
     if a.sensitivity or a.all:
         plan = make_plan()
         table = run_parameter_study(plan, x, out / 'sensitivity')
@@ -1239,6 +1246,29 @@ def NAIM_SPRINT3_INPUTS():
     cfg = deepcopy(BASELINE_INPUTS)
     cfg['assumed_partner_values']['chassis'].update(length_available_m=0.900, frame_spacing_m=0.429639)
     return cfg
+
+
+def NAIM_FINAL_INPUTS():
+    """Chassis final individual report / README: L = 900 mm, B = 736.745 mm (preload and zero-preload states)."""
+    cfg = deepcopy(BASELINE_INPUTS)
+    cfg['assumed_partner_values']['chassis'].update(length_available_m=0.900, frame_spacing_m=0.736745)
+    return cfg
+
+
+def NAIM_STOCK_INPUTS():
+    """Chassis stock-tube design for fabrication: L = 950.240 mm, B = 688.402 mm."""
+    cfg = deepcopy(BASELINE_INPUTS)
+    cfg['assumed_partner_values']['chassis'].update(length_available_m=0.950240, frame_spacing_m=0.688402)
+    return cfg
+
+
+# Chassis versions checked by --interface. The Sprint 3 track (429.6 mm) is kept for the
+# record only; the current chassis is NAIM_FINAL (README and final individual report).
+CHASSIS_INTERFACES = {
+    'naim_sprint3': ('Chassis Sprint 3 (B = 429.6 mm, superseded)', NAIM_SPRINT3_INPUTS),
+    'naim_final': ('Chassis final (B = 736.7 mm, L = 900 mm)', NAIM_FINAL_INPUTS),
+    'naim_stock': ('Chassis stock tube (B = 688.4 mm, L = 950 mm)', NAIM_STOCK_INPUTS),
+}
 
 
 if __name__ == '__main__':
