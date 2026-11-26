@@ -32,3 +32,26 @@ Frame stress, caster contact and the lower bounds on wall thickness and wheelbas
 The analytical model, solver settings, two-state verification, dimension sensitivities and catalogue comparison are in the [chassis notebook](notebooks/chassis/chassis.ipynb). The [saved results](notebooks/chassis/results) include the six-start solver tables, local sensitivity and optimality studies, and 217 operating and design scenarios.
 
 Install [requirements.txt](requirements.txt), open the notebook and run all cells. The saved-results mode recalculates the nominal design and independently checks 1,080 member results and 720 caster reactions. Set `RECOMPUTE = True` to rerun the solver comparison and parameter and stock-section studies.
+
+## Payload scissor-lifter (Makram Kerbage)
+
+Two scissor frames, one on each chassis rail, each raised by a self-locking Acme lead screw. The objective is lifter mass plus a power penalty, J = m_l + 0.01 kg/W x P_lift. Seven variables (arm length, depth and thickness, collapsed angle, screw diameter, pitch and speed) are optimized against thirteen requirements. These are checked over 90 operating cases (lifting, braking, turning, braking and turning, and a 1.5g bump at nine payload positions) on both frames.
+
+| Lifter result | Value |
+|---|---:|
+| Arms L x b x t | 613.3 x 62.8 x 7.56 mm |
+| Collapsed angle; screw d / p; screw speed | 7.23 deg; 20.0 / 5.58 mm; 2.38 rad/s |
+| Objective J | 54.56 -> 35.60 kg |
+| Lifter mass | 48.20 -> 32.72 kg (32.1% lighter) |
+| Peak lift power | 636 -> 288 W |
+| Collapsed height / raised support span | 160.0 mm / 600 mm |
+| Raise-lower cycle: time and energy | 8.0 s, 1031 J |
+| Stock design (70 x 8 mm flat bar, 1-5 Acme screw) | 34.78 kg, 377 W |
+
+Seven limits are active: pallet clearance, support span, arm strength (bump), arm buckling (lifting), self-locking, lift time and the 20 mm minimum screw diameter. SLSQP and trust-constr reach the same design from all six starts.
+
+- [calculations/lifter/lifter_optimization.py](calculations/lifter/lifter_optimization.py): Sprint 3 optimization script. Run `python lifter_optimization.py --help` for the options. `--interface` checks the optimum on Naim's Sprint 3, final and stock chassis and re-optimizes for each.
+- [notebooks/lifter/02_Lifter_Optimization.ipynb](notebooks/lifter/02_Lifter_Optimization.ipynb): the same study as a notebook.
+- [notebooks/lifter/lifter.ipynb](notebooks/lifter/lifter.ipynb) and [calculations/lifter/lifter (3).py](calculations/lifter/lifter%20(3).py): Sprint 2 baseline model.
+
+The lifter files assume the Sprint 2 chassis interface (700 mm frame spacing, 160 mm height available). On Naim's final chassis (736.7 mm track, 900 mm wheelbase), the lifter optimum stays feasible.
