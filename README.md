@@ -1,15 +1,14 @@
 # MECH559 Group3 Project
 
 Multidisciplinary design optimization of a pallet-lifting autonomous mobile robot.
-A shared place for subsystem Python files and notebooks.
+Subsystem models and the coupled robot optimization.
 
 | Subsystem | Files |
 |---|---|
-| Chassis | [notebooks/chassis/chassis.ipynb](notebooks/chassis/chassis.ipynb) |
+| Chassis | [Sizing notebook](notebooks/chassis/chassis.ipynb) · [Python model](calculations/chassis/model.py) · [Results](notebooks/chassis/results) |
 | Powertrain | [notebooks/powertrain](notebooks/powertrain), [calculations/powertrain](calculations/powertrain) |
 | Lifter | [notebooks/lifter](notebooks/lifter), [calculations/lifter](calculations/lifter) |
-
-Each subsystem's files are independent. There is no shared runner or automatic recalculation.
+| Coupled robot | [MDF solver](calculations/mdf/optimize.py) · [Results](calculations/mdf/results/solutions.json) |
 
 ## Chassis structural frame (Naim El Rouwadi)
 
@@ -29,9 +28,37 @@ The chassis is sized for a 500 kg payload. Five dimensions are optimized using f
 
 Frame stress, caster contact and the lower bounds on wall thickness and wheelbase govern the nominal design. The same feasible mass was recovered from six SLSQP starts. A feasible OMADS trial from S4 matched it to six decimal places. The slightly lighter point returned by that run exceeded the feasibility tolerance.
 
-The analytical model, solver settings, two-state verification, dimension sensitivities and catalogue comparison are in the [chassis notebook](notebooks/chassis/chassis.ipynb). The [saved results](notebooks/chassis/results) include the six-start solver tables, local sensitivity and optimality studies, and 217 operating and design scenarios.
+Open the [chassis notebook](notebooks/chassis/chassis.ipynb) to see the solved dimensions and all 13 checks. Run its three code cells to repeat the optimization from the team reference design. The [study notebook](notebooks/chassis/chassis_studies.ipynb) contains the independent beam checks, six-start solver comparison, sensitivity analysis and stock-tube selection. Its default mode reads the [saved study tables](notebooks/chassis/results).
 
-Install [requirements.txt](requirements.txt), open the notebook and run all cells. The saved-results mode recalculates the nominal design and independently checks 1,080 member results and 720 caster reactions. Set `RECOMPUTE = True` to rerun the solver comparison and parameter and stock-section studies.
+## Coupled MDF optimization
+
+The group robot has a 20 mm unloaded pallet-entry allowance. At each trial design, frame geometry sets the space for the lifter. The lifter sends its mass, cycle time and energy to the powertrain. The battery, motors and lifter then load the frame. One pass evaluates the complete 17-variable design.
+
+SLSQP minimizes the sum of three equally weighted ratios for frame mass, lifter mass plus its lift-power penalty, and powertrain cost. Each ratio uses the corresponding standalone optimum as its denominator. The solver evaluates all 35 engineering inequalities using the subsystem models. PyTorch automatic differentiation supplies the objective gradient and the full constraint Jacobian in unit-range design coordinates. At an envelope tie the model uses a subgradient. At the 100 mm tube-height switch the solver uses the right-hand derivative.
+
+| Coupled design result | Value |
+|---|---:|
+| Dimensionless objective | 3.065946326 |
+| Frame mass | 11.919420 kg |
+| Tube width × height × wall | 33.758 × 77.465 × 2.000 mm |
+| Wheelbase × caster track | 900.000 × 800.680 mm |
+| Lifter mass | 32.579754 kg |
+| Powertrain cost | USD 1,344.28 |
+
+Both starts reached the same local design at the precision shown. The assembled subsystem optima took 8 iterations and 9 distinct design evaluations. The team reference took 14 iterations and 17 evaluations. Both passed the scaled feasibility tolerance of `1e-8`. The coupled frame is about 1.002 kg heavier than the standalone frame because the loads and geometry reflect the jointly selected lifter and powertrain.
+
+The [two solver results](calculations/mdf/results/solutions.json) contain all 17 design coordinates and 35 signed, scaled residuals. A residual at or below zero satisfies its limit. In the design vectors, chassis and lifter lengths are in mm, `theta_min` is in degrees and `w_scr` is in rad/s. The powertrain coordinates are battery capacity (kWh), speed (m/s), gear ratio, wheel radius (m) and rated motor torque (N·m). The [solution Jacobian](calculations/mdf/results/jacobian.csv) lists the gradient followed by the constraint rows in chassis, lifter and powertrain order. The [derivative check](calculations/mdf/results/derivative_checks.json) compares all 612 entries against finite differences of the independent subsystem models at three designs. The largest scaled error was 6.65 × 10⁻⁹ or less. Both one-sided height derivatives were also checked at 100 mm.
+
+### Run from the repository root
+
+```sh
+python -m pip install -r requirements.txt
+python -m calculations.chassis.optimize
+python -m calculations.mdf.optimize
+python -m calculations.mdf.check_derivatives
+```
+
+The chassis command prints the selected design and requirement table. The MDF commands regenerate the linked results. To repeat the optional OMADS studies, install `OMADS==2610` and `samplerslib==2610.0` and set `RECOMPUTE = True` in the study notebook.
 
 ## Payload scissor-lifter (Makram Kerbage)
 

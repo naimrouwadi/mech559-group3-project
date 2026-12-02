@@ -1,0 +1,22 @@
+{
+  "below_100_mm": {
+    "entries_checked": 612,
+    "largest_scaled_error": 5.379083414917839e-09
+  },
+  "above_100_mm": {
+    "entries_checked": 612,
+    "largest_scaled_error": 4.226344717603207e-09
+  },
+  "solution": {
+    "entries_checked": 612,
+    "largest_scaled_error": 6.644730032979307e-09
+  },
+  "100_mm_height_left": {
+    "entries_checked": 36,
+    "largest_scaled_error": 4.35627645067882e-10
+  },
+  "100_mm_height_right": {
+    "entries_checked": 36,
+    "largest_scaled_error": 5.131483016285188e-10
+  }
+}

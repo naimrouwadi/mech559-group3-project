@@ -8,3 +8,5 @@ results/
 Thumbs.db
 # Saved chassis study tables are kept so the notebook can display them.
 !notebooks/chassis/results/
+!calculations/mdf/results/
+notebooks/chassis/results/recomputed/
